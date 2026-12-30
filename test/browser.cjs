@@ -151,7 +151,8 @@ const fs=require('node:fs');
     }
     await go('n=8&compare=12');
     for(const col of await loc('.col').all()){
-      assert.match(await col.locator('.group-heading').textContent(),/V4/);
+      assert.match(await col.locator('.group-heading').textContent(),/≅ C22/);
+      assert.equal(await col.locator('.group-heading sup').textContent(),'2');
       assert.equal(await col.locator('.decomp .math sup').count(),2);
       assert.doesNotMatch(await col.locator('.orders').textContent(),/V4/);
     }
@@ -180,7 +181,7 @@ const fs=require('node:fs');
     await loc('#iso').selectOption('C₄ × C₂');
     assert.deepEqual((await loc('.directory-list tbody td:first-child').allTextContents()).map(s=>s.trim()),['U15','U16','U20','U30']);
     await act('reset-search');
-    await loc('#iso').selectOption('V₄');
+    await loc('#iso').selectOption('C₂²');
     assert.equal(await loc('.directory-list tbody tr').count(),2);
     await loc('.directory-list [data-act=same-group]').first().click();
     assert.equal(await loc('.directory-list tbody tr').count(),2);

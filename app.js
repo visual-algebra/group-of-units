@@ -8,7 +8,6 @@ const z=k=>k===0?'1':mi('ζ')+(k===1?'':sup(k));
 const r=k=>k===0?'1':mi('r')+(k===1?'':sup(k));
 const phi=d=>'Φ'+sub(d)+'('+mi('x')+')';
 const C=n=>mi('C')+sub(n),U=n=>mi('U')+sub(n),Z=n=>'ℤ'+sub(n);
-const klein=mi('V')+sub(4);
 function product(ns){
   const counts=new Map();
   for(const n of ns)counts.set(n,(counts.get(n)||0)+1);
@@ -39,7 +38,6 @@ const prefs={labels:'power',arrows:true,axes:true,cosets:true,notation:'mul',mot
 const S={mode:'home',n:7,second:8};
 let G,other,rows,col,playing=false,raf=0,toastTimer;
 const invariantFactors=g=>product(g.basis.map(x=>g.orders[x]));
-const type=g=>g.els.length===4&&g.basis.length===2?klein:invariantFactors(g);
 const units=n=>U(n)+' = ℤ<span class="scripts">'+sub(n)+sup('×')+'</span>';
 const sigma=x=>'σ'+sub(x);
 const auto=n=>'Aut('+C(n)+')';
@@ -107,7 +105,7 @@ function actionGallery(){
   function draw(card){
     const n=+card.dataset.mod,g=A.group(n),gens=defaultGens(g);
     const picture=D.rootAction(g,gens,0,all.checked,null);
-    card.innerHTML='<h3>'+math(U(n)+' ≅ '+type(g))+'</h3>'+
+    card.innerHTML='<h3>'+math(U(n)+' ≅ '+invariantFactors(g))+'</h3>'+
       '<div class="row centered">'+(legend(g,gens)||'Identity only')+'</div>'+
       link(route(n,all.checked?'&all=1':''),picture+'<span>Explore '+math(U(n))+' →</span>','gallery-link');
     card.querySelector('.gallery-link svg').setAttribute('inert','');
@@ -152,7 +150,6 @@ function browser(){
 }
 // Native options use Unicode scripts because select menus render plain text.
 function groupName(ds){
-  if(ds.join(',')==='2,2')return 'V₄';
   const counts=new Map();
   for(const d of ds)counts.set(d,(counts.get(d)||0)+1);
   return [...counts].map(([d,k])=>'C'+String(d).replace(/\d/g,i=>'₀₁₂₃₄₅₆₇₈₉'[i])+
@@ -213,7 +210,7 @@ function directory(page=0,restore){
     const g=A.group(i+2),ds=g.basis.map(a=>g.orders[a]);
     const terms=A.phi(g.n);
     const preview=poly(terms);
-    return {n:g.n,order:g.els.length,cyclic:ds.length<=1,iso:type(g),key:g.elementary.join(','),
+    return {n:g.n,order:g.els.length,cyclic:ds.length<=1,iso:invariantFactors(g),key:g.elementary.join(','),
       ds:ds.length?ds:[1],preview};
   });
   const filter=$('[data-input=filter]').value,order=$('#order').value,sort=$('[data-input=sort]').value;
@@ -434,7 +431,7 @@ function picture(body,id){
 const groupPoly=g=>link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+poly(A.phi(g.n))),'group-poly');
 const headingSizer=new ResizeObserver(sizePolynomials);
 function groupHeading(g){
-  return `<div class="row group-heading"><span class="math">${U(g.n)} ≅ ${type(g)}</span><span class="badge good">Order ${g.els.length}</span>
+  return `<div class="row group-heading"><span class="math">${U(g.n)} ≅ ${invariantFactors(g)}</span><span class="badge good">Order ${g.els.length}</span>
     <span class="badge purple">${g.basis.length<=1?'Cyclic':'Noncyclic'}</span></div>`;
 }
 function controls(){
