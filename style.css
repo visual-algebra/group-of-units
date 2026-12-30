@@ -558,7 +558,7 @@ a.choose{border:1px solid var(--border);border-radius:8px}
 #workspace.units.dense .bottom-info .set{max-height:52px}
 #workspace.units.dense .vertex.active circle{stroke-width:1}
 #dialog:has(.catalog){width:min(1050px,96vw)}
-.catalog .query{width:240px;max-width:100%;font:14px system-ui;color:var(--ink);background:white;padding:7px 10px;border:1px solid #aec7c4;border-radius:8px;margin-left:4px}
+.catalog #group-n{width:82px;max-width:100%;font:14px system-ui;color:var(--ink);background:white;padding:7px 10px;border:1px solid #aec7c4;border-radius:8px;margin-left:4px}
 .catalog .filters{gap:9px 18px}
 .catalog .matches,.catalog-hint{font-size:13px;margin:10px 0 4px}
 #dialog .directory-list{max-height:calc(91vh - 245px);min-height:125px}
@@ -606,3 +606,5 @@ button.gen[aria-pressed=true]{border-color:currentColor;background:#f6faf9}
 .directory-list td:nth-child(4){width:52%}
 .directory-list td:nth-child(4) .link{display:block;white-space:nowrap;text-align:left;container-type:inline-size;min-width:180px}
 .directory-list td:nth-child(4) .math{display:block;white-space:nowrap;line-height:1.5;overflow-x:auto}
+
+.catalog #iso{max-width:100%;min-width:160px}

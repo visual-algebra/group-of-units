@@ -101,7 +101,8 @@ let catalogue,perPage=25;
 function browser(){
   return `<div class="catalog">
     <div class="row filters">
-      <label>Find <input class="query" type="search" placeholder="U105, C2 × C2 × C12, V4…" aria-label="Search by modulus or group"></label>
+      <label>Isomorphic to <select id="iso" aria-label="Isomorphic to"></select></label>
+      <label>Modulus <input id="group-n" type="number" placeholder="Any" min="2" max="${MAX}"></label>
       <label>Order <input id="order" placeholder="Any" type="number" min="1" max="511"></label>
       <label>Type ${select('filter',['All','Cyclic','Noncyclic'],'All','Filter by group structure')}</label>
       <label>Sort by ${select('sort',['Modulus','Order','Group'],'Modulus','Sort by')}</label>
@@ -112,18 +113,13 @@ function browser(){
     <p class="catalog-hint">Select a group type to find all isomorphic groups. Select a polynomial to explore its roots.</p>
   </div>`;
 }
-// Compare elementary divisors to accept equivalent products, e.g. C3 × C4 and C12.
-function queryKey(str){
-  let q=str.replace(/[²³⁴⁵⁶⁷⁸⁹]/g,x=>'^'+x).normalize('NFKC').toLowerCase().replace(/[ _{}]/g,'').replaceAll('×','x');
-  if(q==='v4')q='c2xc2';
-  if(!/^[cz]\d+(?:\^\d+)?(?:[x*·][cz]?\d+(?:\^\d+)?)*$/.test(q))return null;
-  const parts=[];
-  for(const term of q.split(/[x*·]/)){
-    const [n,k=1]=term.replace(/[cz]/,'').split('^').map(Number);
-    if(n<1||n>MAX||k<1||k>9)return null;
-    for(let i=0;i<k;i++)parts.push(...A.factors(n).map(f=>f.q));
-  }
-  return parts.sort((a,b)=>a-b).join(',');
+// Native options use Unicode scripts because select menus render plain text.
+function groupName(ds){
+  if(ds.join(',')==='2,2')return 'V₄';
+  const counts=new Map();
+  for(const d of ds)counts.set(d,(counts.get(d)||0)+1);
+  return [...counts].map(([d,k])=>'C'+String(d).replace(/\d/g,i=>'₀₁₂₃₄₅₆₇₈₉'[i])+
+    (k===1?'':String(k).replace(/\d/g,i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]))).join(' × ');
 }
 // Measure typeset terms so a sparse high-degree polynomial can still fit in full.
 const fitPolynomials=new ResizeObserver(entries=>{
@@ -161,10 +157,20 @@ function directory(page=0){
       ds:ds.length?ds:[1],preview};
   });
   const filter=$('[data-input=filter]').value,order=$('#order').value,sort=$('[data-input=sort]').value;
-  const q=$('.query').value.trim(),key=queryKey(q);
-  const modulus=q.normalize('NFKC').replace(/^u/i,'').replace(/[ _{}]/g,'');
-  const gs=catalogue.filter(g=>(!q||(key!==null?g.key===key:String(g.n)===modulus))&&
-    (!order||g.order===+order)&&(filter==='All'||g.cyclic===(filter==='Cyclic')));
+  const iso=$('#iso'),modulus=$('#group-n').value;
+  const eligible=catalogue.filter(g=>(!order||g.order===+order)&&(filter==='All'||g.cyclic===(filter==='Cyclic')));
+  const scope=order+':'+filter;
+  if(iso.dataset.scope!==scope){
+    const previous=iso.value;
+    const types=new Map(eligible.map(g=>[groupName(g.ds),g.order]));
+    iso.replaceChildren(new Option('All groups',''));
+    for(const [name,size] of [...types].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]))){
+      iso.add(new Option(name+'  ·  order '+size,name));
+    }
+    if(types.has(previous))iso.value=previous;
+    iso.dataset.scope=scope;
+  }
+  const gs=eligible.filter(g=>(!modulus||g.n===+modulus)&&(!iso.value||groupName(g.ds)===iso.value));
   if(sort==='Group')gs.sort((a,b)=>a.order-b.order||a.ds.length-b.ds.length||a.key.localeCompare(b.key));
   if(sort==='Order')gs.sort((a,b)=>a.order-b.order);
   $('.matches').textContent=gs.length+' of '+catalogue.length+' groups · 2 ≤ n ≤ '+MAX;
@@ -178,8 +184,8 @@ function directory(page=0){
   box.innerHTML=gs.length?`<table><thead><tr><th>Group</th><th>Order</th><th>Isomorphic to</th><th>Cyclotomic polynomial</th><th>Compare</th></tr></thead><tbody>${gs.slice(first,last).map(g=>{
     const match=catalogue.find(h=>h.order===g.order&&h.iso!==g.iso)||catalogue.find(h=>h.order===g.order&&h.n!==g.n);
     const pick=S.mode==='compare'?btn('pick-group',math(U(g.n))+icon('arrow',14),'link',g.n):link(route(g.n),math(U(g.n))+' '+icon('arrow',14));
-    return '<tr><td>'+pick+'</td><td>'+g.order+'</td><td>'+btn('same-group',math(g.iso),'link',g.ds.map(d=>'C'+d).join(' × '),'title="Show all groups of this type"')+'</td><td>'+link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+g.preview))+'</td><td>'+(match?link(route(g.n,'&compare='+match.n),icon('compare',15)+math(U(match.n))):'—')+'</td></tr>';
-  }).join('')}</tbody></table>`:'<p>No matching groups. Try U105, C12, C2 × C2 or V4.</p>';
+    return '<tr><td>'+pick+'</td><td>'+g.order+'</td><td>'+btn('same-group',math(g.iso),'link',groupName(g.ds),'title="Show all groups of this type"')+'</td><td>'+link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+g.preview))+'</td><td>'+(match?link(route(g.n,'&compare='+match.n),icon('compare',15)+math(U(match.n))):'—')+'</td></tr>';
+  }).join('')}</tbody></table>`:'<p>No groups match these filters. Choose Reset to see all groups.</p>';
   fitPolynomials.disconnect();
   box.querySelectorAll('td:nth-child(4) .math').forEach(el=>fitPolynomials.observe(el));
   box.scrollTop=0;
@@ -608,7 +614,7 @@ function help(){
   modal('How to use',`<div class="guide">
   <p>Enter an integer from 2 through 512. The units are the residues coprime to ${math(mi('n'))}, with multiplication modulo ${math(mi('n'))}.</p>
   <h3>Two Cayley graphs, one group</h3><p>Each vertex ${math(mi('a'))} on the left corresponds to ${math(sigma('a'))} on the right. Its picture joins each vertex ${math(mi('j'))} to ${math(mi('j')+' + '+mi('a'))} on the cyclic group. The outer edges show composition. The two graphs use the same generators and layout. Involutions have undirected edges.</p>
-  <p>Select a colored generator above a diagram to highlight those edges. Select it again to restore the others. Use Groups to search by modulus or by isomorphism type, such as C2 × C2 × C12.</p>
+  <p>Select a colored generator above a diagram to highlight those edges. Select it again to restore the others. Use Groups to filter by modulus, order, or isomorphism type.</p>
   <h3>Action on roots</h3><p>Bold arrows connect primitive roots. Turn on All roots to see the other orbits. Untangle moves the primitive roots into the unit graph and replaces each power by its exponent. In a comparison both pictures move together.</p>
   <h3>Automorphisms</h3><p>Choose a unit on the left as a multiplier. Play applies its automorphism repeatedly to the cyclic graph below. The highlighted vertex tracks the resulting composition. Select a picture on the right to jump to that automorphism, even in a different coset. Drag the slider to examine a transition.</p>
   <p>Try a nonunit from the multiplier menu. The map is an endomorphism, and its image omits vertices. Move vertices shows which inputs coincide. The automorphism graph still contains only units.</p>
@@ -757,10 +763,10 @@ function action(act,v,el){
     case 'browse':
       S.target=v;
       modal(S.mode==='compare'?'Choose the '+(v==='second'?'second':'first')+' group':'Browse unit groups',browser());
-      directory();$('.query').focus();return;
+      directory();$('#iso').focus();return;
     case 'pick-group':$('#dialog').close();return changeN(x,S.target);
     case 'same-group':case 'reset-search':
-      $('.query').value=act==='same-group'?v:'';
+      $('#iso').value=act==='same-group'?v:'';$('#group-n').value='';
       $('#order').value='';$('[data-input=filter]').value='All';
       if(act==='reset-search')$('[data-input=sort]').value='Modulus';
       directory();return;
@@ -840,7 +846,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('.expanded')?.classList.remove('expanded');
 });
 document.addEventListener('input',e=>{
-  if(e.target.matches('#order,.query'))return directory();
+  if(e.target.matches('#order,#group-n'))return directory();
   if(e.target.matches('.timeline')) {
     stop();S.progress=+e.target.value;paint();
   }
@@ -851,7 +857,7 @@ document.addEventListener('change',e=>{
   }
   const {value:v,id}=e.target,key=e.target.dataset.input;
   if(key==='perPage'){perPage=Number(e.target.value);return directory()}
-  if(key==='filter'||key==='sort')return directory();
+  if(id==='iso'||key==='filter'||key==='sort')return directory();
   if(S.mode==='home')return;
   if(id==='modulus'||id==='second'){stop();return changeN(+v,id);}
   if(!key)return;

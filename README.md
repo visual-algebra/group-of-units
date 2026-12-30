@@ -6,7 +6,7 @@ Open [the standalone app](dist/Group%20of%20units%20modulo%20n.html) in a browse
 
 ## Finding a group
 
-Choose **Groups** beside either modulus. Filter by order, sort by isomorphism type, or search for U105, C2 × C2 × C12, C2^2 x C12 or V4. Select a displayed isomorphism type to see all matches. Polynomial previews lead to the roots explorer.
+Choose **Groups** beside either modulus. Choose a group from **Isomorphic to**, or enter a modulus. The Order and Type filters narrow the list of available groups. Select a displayed isomorphism type to see all matches. Polynomial previews lead to the roots explorer.
 
 The highest-order selected generator is red. Click a generator label to isolate its edges, and click again to restore the other colors. In the comparison of U₁₀₅ and U₆₅ the four red cycles sit in a square. The other edges show the difference between two factors of order two and one of order four.
 
