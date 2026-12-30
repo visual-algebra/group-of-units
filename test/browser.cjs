@@ -138,6 +138,12 @@ const fs=require('node:fs');
         assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.board svg')].every(el=>el.getBoundingClientRect().height>150)),hash);
       }
     }
+    await go('n=8&compare=12');
+    for(const col of await loc('.col').all()){
+      assert.match(await col.locator('.group-heading').textContent(),/V4/);
+      assert.equal(await col.locator('.decomp .math sup').count(),2);
+      assert.doesNotMatch(await col.locator('.orders').textContent(),/V4/);
+    }
     await go('n=105&compare=65&untangle=1');
     const offsets=await loc('#graph [data-layer="0"] path[transform]').evaluateAll(heads=>heads.map(head=>{
       const shaft=head.previousElementSibling,box=head.getBBox();
