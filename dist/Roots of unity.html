@@ -2255,7 +2255,29 @@ function sizePolynomials(entries){
   }
 }
 const fitPolynomials=new ResizeObserver(sizePolynomials);
-function directory(page=0){
+const groupHistory=[];
+function rememberGroups(origin){
+  const box=$('.directory-list');
+  groupHistory.push({page:+box.dataset.page,iso:box.dataset.iso,order:$('#order').value,
+    modulus:$('#group-n').value,filter:$('[data-input=filter]').value,sort:$('[data-input=sort]').value,
+    perPage,top:box.scrollTop,left:box.scrollLeft,dialogTop:$('#dialog').scrollTop,
+    row:origin.closest('tr')?.sectionRowIndex});
+}
+function backToGroups(){
+  const old=groupHistory.pop();
+  if(!old)return;
+  $('#order').value=old.order;
+  $('#group-n').value=old.modulus;
+  $('[data-input=filter]').value=old.filter;
+  $('[data-input=sort]').value=old.sort;
+  $('[data-input=perPage]').value=perPage=old.perPage;
+  directory(old.page,old.iso);
+  const box=$('.directory-list');
+  (box.querySelectorAll('[data-act=same-group]')[old.row]||$('#iso')).focus({preventScroll:true});
+  box.scrollTo(old.left,old.top);
+  $('#dialog').scrollTop=old.dialogTop;
+}
+function directory(page=0,restore){
   if(!catalogue)catalogue=range(MAX-1).map(i=>{
     const g=A.group(i+2),ds=g.basis.map(a=>g.orders[a]);
     const terms=A.phi(g.n);
@@ -2277,6 +2299,7 @@ function directory(page=0){
     if(types.has(previous))iso.value=previous;
     iso.dataset.scope=scope;
   }
+  if(restore!==undefined)iso.value=restore;
   const gs=eligible.filter(g=>(!modulus||g.n===+modulus)&&(!iso.value||groupName(g.ds)===iso.value));
   if(sort==='Group')gs.sort((a,b)=>a.order-b.order||a.ds.length-b.ds.length||a.key.localeCompare(b.key));
   if(sort==='Order')gs.sort((a,b)=>a.order-b.order);
@@ -2284,6 +2307,8 @@ function directory(page=0){
   const box=$('.directory-list');
   const first=page*perPage,last=Math.min(gs.length,first+perPage);
   box.dataset.page=page;
+  box.dataset.iso=iso.value;
+  $('[data-act=groups-back]').hidden=!groupHistory.length;
   $('.pager .range').textContent=gs.length?(first+1)+'–'+last+' of '+gs.length:'';
   const [prev,next]=$$('.pager button');
   prev.disabled=!page;
@@ -2897,14 +2922,24 @@ function action(act,v,el){
       return;
     case 'actions':return actionGallery();
     case 'browse':
+      groupHistory.length=0;
       modal('Browse unit groups',browser());
+      $('#dialog-title').insertAdjacentHTML('beforebegin',btn('groups-back','← Back','choose'));
+      $('#dialog-title').style.marginRight='auto';
       directory();$('#iso').focus();return;
     case 'pick-group':$('#dialog').close();return changeN(x,$('[data-input=side]').value);
+    case 'groups-back':return backToGroups();
     case 'same-group':case 'reset-search':
+      if(act==='reset-search')groupHistory.length=0;
+      else if($('#iso').value!==v||$('#group-n').value||$('#order').value||$('[data-input=filter]').value!=='All')rememberGroups(el);
+      else return;
       $('#iso').value=act==='same-group'?v:'';$('#group-n').value='';
       $('#order').value='';$('[data-input=filter]').value='All';
       if(act==='reset-search')$('[data-input=sort]').value='Modulus';
-      directory();return;
+      directory();
+      $('#dialog').scrollTop=0;
+      if(groupHistory.length)$('[data-act=groups-back]').focus();
+      return;
     case 'examples':return modal('Examples',range(9).map(sample).join(''));
     case 'help':return help();
     case 'close':$('#dialog').close();return;
@@ -2993,6 +3028,7 @@ document.addEventListener('change',e=>{
   const {value:v,id}=e.target,key=e.target.dataset.input;
   if(key==='side')return;
   if(key==='perPage'){perPage=Number(e.target.value);return directory()}
+  if(id==='iso'&&v)rememberGroups(e.target);
   if(id==='iso'||key==='filter'||key==='sort')return directory();
   if(S.mode==='home')return;
   if(id==='modulus'||id==='second'){stop();return changeN(+v,id);}
