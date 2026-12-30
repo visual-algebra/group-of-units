@@ -184,7 +184,14 @@ const Draw=(()=>{
       if(!moving&&s===0) body+=loop(p,r,red,w);
       else if(!moving&&count===2) {
         if(!j) body+=edge(p,q,r,red,w,true,0,.72)+edge(q,p,r,red,w,true,0,.72);
-      } else body+=edge(p,q,r,red,w,true,0,mini?.65:.75);
+      } else {
+        // On star polygons put the arrow in the last clear stretch before
+        // the destination. The middle of a long chord is often a crossing.
+        const gap=Math.hypot(q[0]-p[0],q[1]-p[1])-2*r;
+        const star=Math.min(s,n-s)>1;
+        const head=star&&gap>0?Math.max(.5,1-(2.2*w+2)/gap):.5;
+        body+=edge(p,q,r,red,w,true,0,head);
+      }
     }
     for(let j=0;j<n;j++){
       const p=P(j),hit=j%gcd(n,s)===0;

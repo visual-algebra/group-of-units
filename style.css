@@ -484,7 +484,6 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
 #graph .vertex.active circle,#primitive .vertex.active circle{fill:#ffeb94;stroke:#097065;stroke-width:2.6}
 #workspace.units .graph .board>div>svg{transform:scale(1.06)}
 @media(min-width:821px){
- #workspace.units .action{grid-column:1}
  #workspace.units .action,#workspace.units .table-panel,#workspace.units .lattice{min-height:380px}
 }
 @media(max-width:1100px){
@@ -501,7 +500,6 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
 }
 @media(min-width:821px) and (max-width:970px){
  #workspace.units{grid-template-columns:repeat(2,minmax(0,1fr))}
- #workspace.units .action{grid-column:auto}
  .board{height:270px}
  .field{grid-column:auto}
 }
@@ -512,7 +510,6 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
  #intro .summary{gap:10px;justify-content:center}
  .group-heading>.math{font-size:22px}
  .panel-tools .tikz svg{display:block}
- #workspace.units .action{grid-row:3}
  .tools .quiet{font-size:12px;padding:4px}
 }
 @media(max-width:480px){
@@ -630,4 +627,7 @@ button.gen[aria-pressed=true]{border-color:currentColor;background:#f6faf9}
  .header .tools{gap:4px}
  .header .tools .choose,.header .tools .quiet{padding-inline:7px}
  .header .tools .choose .icon{display:none}
+}
+@media(min-width:821px) and (max-width:970px){
+ #workspace.units .root-action{grid-row:1;grid-column:2}
 }

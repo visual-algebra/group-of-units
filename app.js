@@ -98,7 +98,7 @@ function heroGraph(s){
 }
 let catalogue,perPage=25;
 function actionGallery(){
-  modal('Actions on roots',`<div class="row gallery-nav">
+  modal('Actions on roots of unity',`<div class="row gallery-nav">
     <form class="row" id="jump-action"><label>Jump to ${math(mi('n'))} <input type="number" min="2" max="${MAX}" value="2" required></label><button class="choose">Go</button></form>
     <label><input type="checkbox" id="gallery-all"> All roots</label>
     <span class="push">${math(mi('ζ')+sup(mi('j'))+' ↦ '+mi('ζ')+sup(mi('kj')))} · Select a generator to isolate it.</span>
@@ -405,11 +405,11 @@ function controls(){
 }
 function calculation(){
   const i=Math.floor(S.progress),a=current(),prefix=S.seq[0]===1?'':S.seq[0]+' · ';
-  return math(prefix+S.mult+sup(i)+' ≡ '+a+' (mod '+S.n+')')+'<span class="divider"></span>'+math(symbol(1)+' ↦ '+symbol(a));
+  return math(prefix+S.mult+sup(i)+' ≡ '+a+' (mod '+S.n+')')+'<span class="divider"></span>'+math((G.els.includes(a)?sigma(a)+'('+symbol(1)+') = ':symbol(1)+' ↦ ')+symbol(a));
 }
 function rootActions(g){
   const gens=S.mode==='compare'?defaultGens(g):S.gens;
-  return panel('primitive','Action on roots',
+  return panel('primitive','Action on roots of unity',
     '<div class="row local-controls centered">'+legend(g,gens)+toggle('all','All roots',S.all)+'</div>'+
     picture(D.rootAction(g,gens,S.untangle,S.all,S.mode==='compare'?1:null),g===G?'primitive':'primitive-other')+
     '<div class="bottom-info"><div class="centered action-equation">'+math(mi('ζ')+sup(mi('j'))+' ↦ '+mi('ζ')+sup(mi('kj')))+' &nbsp; · &nbsp; '+g.els.length+' primitive roots</div><div class="row centered untangle">'+btn('untangle',icon('wire')+(S.untangle?'Return to circle':'Untangle'),'primary')+'<div class="movie"></div></div></div>','root-action',g);
@@ -547,7 +547,7 @@ function render(){
     other=A.group(S.second);
     main.innerHTML=comparison(G)+comparison(other);
   }else{
-    main.innerHTML=cayley(G)+rootActions(G)+autPanel()+actionPanel()+cayleyTable(G)+lattice(G)+orderPanel(G)+fieldNotes(G);
+    main.innerHTML=cayley(G)+actionPanel()+autPanel()+rootActions(G)+cayleyTable(G)+lattice(G)+orderPanel(G)+fieldNotes(G);
     AnimationExport.bind($('#export'),exportClip);
     markCurrent();
   }
@@ -658,7 +658,7 @@ function help(){
   <p>Enter an integer from 2 through 512. The units are the residues coprime to ${math(mi('n'))}, with multiplication modulo ${math(mi('n'))}.</p>
   <h3>Two Cayley graphs, one group</h3><p>Each vertex ${math(mi('a'))} on the left corresponds to ${math(sigma('a'))} on the right. Its picture joins each vertex ${math(mi('j'))} to ${math(mi('j')+' + '+mi('a'))} on the cyclic group. The outer edges show composition. The two graphs use the same generators and layout. Involutions have undirected edges.</p>
   <p>Select a colored generator above a diagram to highlight those edges. Select it again to restore the others. Use Groups to filter by modulus, order, or isomorphism type.</p>
-  <h3>Action on roots</h3><p>Bold arrows connect primitive roots. Turn on All roots to see the other orbits. Untangle moves the primitive roots into the unit graph and replaces each power by its exponent. In a comparison both pictures move together.</p>
+  <h3>Action on roots of unity</h3><p>Bold arrows connect primitive roots. Turn on All roots to see the other orbits. Untangle moves the primitive roots into the unit graph and replaces each power by its exponent. In a comparison both pictures move together.</p>
   <h3>Automorphisms</h3><p>Choose a unit on the left as a multiplier. Play applies its automorphism repeatedly to the cyclic graph below. The highlighted vertex tracks the resulting composition. Select a picture on the right to jump to that automorphism, even in a different coset. Drag the slider to examine a transition.</p>
   <p>Try a nonunit from the multiplier menu. The map is an endomorphism, and its image omits vertices. Move vertices shows which inputs coincide. The automorphism graph still contains only units.</p>
   <h3>Subgroups and products</h3><p>Choose a lattice node to highlight its members on the Cayley graph. Point to a table cell to see the product. Compare displays two groups side by side.</p>
