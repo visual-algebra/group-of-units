@@ -429,6 +429,12 @@ function picture(body,id){
   return `<div class="board grab" data-zoom="${id}" id="${id}"><div class="zoomed" style="width:${zoom*100}%;height:${zoom*100}%">${body}</div></div>`;
 }
 const groupPoly=g=>link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+poly(A.phi(g.n))),'group-poly');
+function groupFacts(g){
+  const set='<div class="unit-set math">'+U(g.n)+' = { '+g.els.join(', ')+' }</div>';
+  const units=g.els.length<=16?set:
+    '<details class="unit-members"><summary>'+math(U(g.n)+' = { '+g.els.slice(0,4).join(', ')+', …, '+g.els.at(-1)+' }')+' · '+g.els.length+' elements</summary>'+set+'</details>';
+  return '<div class="group-facts">'+units+groupPoly(g)+'</div>';
+}
 const headingSizer=new ResizeObserver(sizePolynomials);
 function groupHeading(g){
   return `<div class="row group-heading"><span class="math">${U(g.n)} ≅ ${invariantFactors(g)}</span><span class="badge good">Order ${g.els.length}</span>
@@ -437,7 +443,8 @@ function groupHeading(g){
 function controls(){
 
   return `<div class="transport">
-    <div id="calculation" class="row centered">${calculation()}</div>
+    <div class="row centered action-readout"><div id="calculation" class="row centered">${calculation()}</div>
+    ${select('wireLabel',['r','add'],prefs.wireLabel,'Vertex labels',x=>x==='r'?'Powers of r':'Exponents')}</div>
     <input class="timeline" type="range" min="0" max="${maximum()}" step="0.01" value="${S.progress}" aria-label="Animation position">
     <div class="row centered player">${ib('reset','reset','Start over')}${ib('step','prev','Previous step',-1)}
     ${btn('play',icon('play')+'Play','primary')}${ib('step','next','Next step',1)}
@@ -495,8 +502,8 @@ function untangle(){
 }
 function actionPanel(){
   const {n,mult:k}=S,isUnit=G.els.includes(k);
-  return panel('action',(isUnit?'Action on ':'Endomorphism of ')+math(C(n)),
-    `<div class="row centered local-controls"><label>Multiply by ${select('mult',range(n),k,'Multiplier',a=>a+(G.els.includes(a)?'':' · nonunit'))}</label>
+  return panel('action',(isUnit?'Automorphism of ':'Endomorphism of ')+math(C(n)),
+    `<div class="row centered local-controls"><label>Multiply by ${select('mult',range(n),k,'Multiplier',a=>a+' · '+(G.els.includes(a)?'order '+G.orders[a]:'nonunit'))}</label>
     ${select('motion',['arrows','vertices','trace'],prefs.motion,'Animation style',x=>x==='trace'?'Trace path':x==='arrows'?'Rewire edges':'Relabel nodes')}</div>`+
     picture(frame(),'action')+controls(),'action');
 }
@@ -504,7 +511,7 @@ function autPanel(){
   const {n,mult:k,seq}=S;
   const unit=G.els.includes(k);
   const legendText=legend(G,S.gens);
-  return panel('automorphisms','Automorphisms of '+math(C(n)),
+  return panel('automorphisms',math(auto(n)),
     `<div class="row local-controls centered">${legendText}
     ${S.n<=60&&G.els.length<=24?toggle('mini','Diagrams',miniatures()):''}</div>`+
     picture(D.automorphisms(G,S.gens,current(),miniatures()),'automorphisms')+
@@ -524,7 +531,7 @@ function cayley(g){
   return panel('graph','Cayley graph of '+math(U(g.n)),
     `<div class="row centered local-controls">${legend(g,gens)}${compare?'':btn('edit','Generators','link')}</div>`+
     picture(body,g===G?'graph':'graph-other')+
-    (compare?'':`<div class="bottom-info"><div class="set">${math(U(g.n))} = { ${valList(g.els,g)} }</div>
+    (compare?'':`<div class="bottom-info">
     <div class="row centered caption">${H?btn('clearSub','Clear highlighted subgroup','link'):size<g.els.length?size+' elements generated · '+g.els.length/size+' cosets': 'Select a unit to act on '+math(C(g.n))+'.'}${btn('default','Reset','link')}</div></div>`),'graph',g);
 }
 const latticeSizer=new ResizeObserver(entries=>{
@@ -558,7 +565,7 @@ function cayleyTable(g){
   return panel('table','Cayley table of '+math(g.units?U(g.n):prefs.notation==='add'?Z(g.n):C(g.n)),table(g),'table-panel',g);
 }
 function comparison(g){
-  return '<div class="col">'+groupHeading(g)+groupPoly(g)+rootActions(g)+fieldNotes(g)+cayley(g)+lattice(g)+cayleyTable(g)+orderPanel(g)+link(route(g.n),'Explore '+math(U(g.n))+icon('arrow'))+'</div>';
+  return '<div class="col">'+groupHeading(g)+groupFacts(g)+rootActions(g)+fieldNotes(g)+cayley(g)+lattice(g)+cayleyTable(g)+orderPanel(g)+link(route(g.n),'Explore '+math(U(g.n))+icon('arrow'))+'</div>';
 }
 function polygons(){
   const {n}=S,k=S.k??1,d=gcd(n,k);
@@ -583,8 +590,8 @@ function render(){
   $('#intro').innerHTML=mode==='compare'?picker('modulus',n)+'<h2>Compare unit groups</h2>'+picker('second',S.second):
     `<div class="row summary">${picker('modulus',n)}${mode==='roots'?'<h2>Roots of unity</h2>':groupHeading(G)}</div>
     <div class="row">${mode==='roots'?link(route(n),'Group of units '+math(U(n))+icon('arrow'),'choose'):
-    select('wireLabel',['r','add'],prefs.wireLabel,'Vertex labels',x=>x==='r'?'Powers of r':'Exponents')+link(route(n,'&mode=roots'),icon('roots')+'Roots of unity','choose')}</div>`;
-  if(mode==='units')$('#intro').insertAdjacentHTML('beforeend',groupPoly(G));
+    link(route(n,'&mode=roots'),icon('roots')+'Roots of unity','choose')}</div>`;
+  if(mode==='units')$('#intro').insertAdjacentHTML('beforeend',groupFacts(G));
   if(mode==='roots'){
     main.innerHTML=rootPanel()+factorsPanel()+'<div id="cyclic">'+polygons()+cayleyTable(G)+'</div>';
     highlight(S.k);

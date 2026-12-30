@@ -149,7 +149,19 @@ const fs=require('node:fs');
         assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.board svg')].every(el=>el.getBoundingClientRect().height>150)),hash);
       }
     }
+    await go('n=12');
+    assert.equal(await loc('#intro .unit-set').textContent(),'U12 = { 1, 5, 7, 11 }');
+    assert.equal(await loc('#panel-graph .set').count(),0);
+    assert.equal(await loc('#panel-action h2').textContent(),'Automorphism of C12');
+    assert.equal(await loc('#panel-automorphisms h2').textContent(),'Aut(C12)');
+    const mult=loc('[data-input=mult]');
+    assert.deepEqual(await mult.locator('option').allTextContents(),Array.from({length:12},(_,a)=>a+' · '+(a===1?'order 1':[5,7,11].includes(a)?'order 2':'nonunit')));
+    await mult.selectOption('6');
+    assert.equal(await loc('#panel-action h2').textContent(),'Endomorphism of C12');
+    await loc('#panel-action [data-input=wireLabel]').selectOption('add');
+    assert.equal(await loc('#action text').first().textContent(),'0');
     await go('n=8&compare=12');
+    assert.equal(await loc('.col .unit-set').count(),2);
     for(const col of await loc('.col').all()){
       assert.match(await col.locator('.group-heading').textContent(),/≅ C22/);
       assert.equal(await col.locator('.group-heading sup').textContent(),'2');
