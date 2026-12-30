@@ -1,0 +1,188 @@
+% Visual Algebra
+% Requires visualalgebra.sty v0.2
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{visualalgebra}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,line join=round,line cap=round,font=\normalsize]
+% Colors
+\colorlet{edgeColor}{eRed}
+\definecolor{nodeFill}{RGB}{224,244,236}
+\definecolor{nodeRim}{RGB}{9,107,96}
+\definecolor{nodeRim2}{RGB}{212,222,222}
+\colorlet{edgeColor2}{eRed}
+\definecolor{nodeFill2}{RGB}{255,226,114}
+\definecolor{nodeRim3}{RGB}{27,51,62}
+\definecolor{nodeFill3}{RGB}{238,242,243}
+\definecolor{labelText}{RGB}{27,51,62}
+\colorlet{nodeFill4}{white}
+\definecolor{nodeRim4}{RGB}{209,222,223}
+\colorlet{labelText2}{eRed}
+% Line widths and label sizes (1 = original size)
+\def\edgeWidth{2.707pt}
+\def\rimWidth{2.32pt}
+\def\rimWidthAlt{0.445pt}
+\def\edgeWidthAlt{1.667pt}
+\def\rimWidthAltAlt{0.667pt}
+\def\rimWidthAltAltAlt{1.114pt}
+\def\labelScale{1}
+% Diagram
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (294.687,155.995) .. controls (289.333,146.72) and (283.978,137.445) .. (278.623,128.171);
+\path[draw=none,fill=edgeColor]  (283.678,136.925) -- (285.198,149.801) -- (288.382,145.074) -- (294.069,144.68) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (111.377,128.171) .. controls (106.022,137.445) and (100.667,146.72) .. (95.313,155.995);
+\path[draw=none,fill=edgeColor]  (100.367,147.241) -- (110.758,139.486) -- (105.072,139.091) -- (101.887,134.364) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (211.064,89.166) .. controls (200.355,89.166) and (189.645,89.166) .. (178.936,89.166);
+\path[draw=none,fill=edgeColor]  (189.044,89.166) -- (200.956,94.287) -- (198.454,89.166) -- (200.956,84.044) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (178.936,300.834) .. controls (189.645,300.834) and (200.355,300.834) .. (211.064,300.834);
+\path[draw=none,fill=edgeColor]  (200.956,300.834) -- (189.044,295.713) -- (191.546,300.834) -- (189.044,305.956) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (278.623,261.829) .. controls (283.978,252.555) and (289.333,243.28) .. (294.687,234.005);
+\path[draw=none,fill=edgeColor]  (289.633,242.759) -- (279.242,250.514) -- (284.928,250.909) -- (288.113,255.636) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (95.313,234.005) .. controls (100.667,243.28) and (106.022,252.555) .. (111.377,261.829);
+\path[draw=none,fill=edgeColor]  (106.322,253.075) -- (104.802,240.199) -- (101.618,244.926) -- (95.931,245.32) -- cycle;
+\path[draw=nodeRim,fill=nodeFill,line width=\rimWidth] (317.207,195) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (317.207,195) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (349.38,191.195) .. controls (346.333,184.87) and (343.287,178.544) .. (340.241,172.219);
+\path[draw=none,fill=edgeColor2]  (341.848,175.557) -- (342.189,183.533) -- (344.362,180.777) -- (347.872,180.796) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (334.292,167.474) .. controls (327.447,165.912) and (320.602,164.35) .. (313.757,162.788);
+\path[draw=none,fill=edgeColor2]  (317.369,163.612) -- (323.818,168.319) -- (323.018,164.901) -- (325.221,162.169) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (306.339,164.481) .. controls (300.85,168.858) and (295.361,173.236) .. (289.872,177.613);
+\path[draw=none,fill=edgeColor2]  (292.768,175.303) -- (300.469,173.196) -- (297.298,171.691) -- (296.536,168.265) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (286.57,184.469) .. controls (286.57,191.49) and (286.57,198.51) .. (286.57,205.531);
+\path[draw=none,fill=edgeColor2]  (286.57,201.827) -- (289.724,194.492) -- (286.57,196.032) -- (283.416,194.492) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (289.872,212.387) .. controls (295.361,216.764) and (300.85,221.142) .. (306.339,225.519);
+\path[draw=none,fill=edgeColor2]  (303.442,223.209) -- (299.675,216.171) -- (298.912,219.597) -- (295.742,221.102) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (313.757,227.212) .. controls (320.602,225.65) and (327.447,224.088) .. (334.292,222.526);
+\path[draw=none,fill=edgeColor2]  (330.68,223.35) -- (322.828,221.907) -- (325.031,224.639) -- (324.231,228.057) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (340.241,217.781) .. controls (343.287,211.456) and (346.333,205.13) .. (349.38,198.805);
+\path[draw=none,fill=edgeColor2]  (347.772,202.142) -- (341.748,207.382) -- (345.258,207.363) -- (347.431,210.119) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (351.212,195) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (338.409,168.414) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (309.64,161.848) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (286.57,180.246) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (286.57,209.754) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (309.64,228.152) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (338.409,221.586) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (375.347,201.474) {$\sigma _{1}$};
+\path[draw=nodeRim4,fill=nodeFill4,line width=\rimWidthAltAltAlt] (133.896,89.166) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (133.896,89.166) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (164.6,86.533) .. controls (152.943,77.237) and (141.287,67.942) .. (129.631,58.646);
+\path[draw=none,fill=edgeColor2]  (139.003,66.12) -- (142.771,73.159) -- (143.533,69.733) -- (146.704,68.227) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (124.497,59.818) .. controls (118.029,73.25) and (111.56,86.683) .. (105.092,100.115);
+\path[draw=none,fill=edgeColor2]  (110.293,89.315) -- (116.316,84.075) -- (112.806,84.095) -- (110.633,81.339) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (107.376,104.859) .. controls (121.911,108.177) and (136.446,111.494) .. (150.981,114.812);
+\path[draw=none,fill=edgeColor2]  (139.295,112.144) -- (132.846,107.438) -- (133.646,110.855) -- (131.442,113.587) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (155.098,111.529) .. controls (155.098,96.62) and (155.098,81.711) .. (155.098,66.802);
+\path[draw=none,fill=edgeColor2]  (155.098,78.789) -- (151.944,86.124) -- (155.098,84.584) -- (158.252,86.124) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (150.981,63.519) .. controls (136.446,66.837) and (121.911,70.154) .. (107.376,73.472);
+\path[draw=none,fill=edgeColor2]  (119.063,70.804) -- (126.915,72.247) -- (124.712,69.515) -- (125.511,66.098) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (105.092,78.216) .. controls (111.56,91.648) and (118.029,105.081) .. (124.497,118.513);
+\path[draw=none,fill=edgeColor2]  (119.297,107.713) -- (118.956,99.737) -- (116.783,102.493) -- (113.273,102.473) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (129.631,119.685) .. controls (141.287,110.389) and (152.943,101.094) .. (164.6,91.798);
+\path[draw=none,fill=edgeColor2]  (155.228,99.272) -- (147.527,101.379) -- (150.698,102.885) -- (151.46,106.311) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (167.901,89.166) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (155.098,62.58) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (126.33,56.013) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (103.259,74.411) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (103.259,103.92) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (126.33,122.318) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (155.098,115.751) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (104.827,45.289) {$\sigma _{2}$};
+\path[draw=nodeRim4,fill=nodeFill4,line width=\rimWidthAltAltAlt] (256.104,89.166) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (256.104,89.166) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (285.991,88.226) .. controls (267.189,83.934) and (248.386,79.643) .. (229.583,75.351);
+\path[draw=none,fill=edgeColor2]  (245.751,79.041) -- (252.2,83.748) -- (251.4,80.331) -- (253.603,77.599) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (228.768,77.044) .. controls (243.847,89.069) and (258.925,101.094) .. (274.004,113.119);
+\path[draw=none,fill=edgeColor2]  (261.038,102.779) -- (257.27,95.74) -- (256.508,99.166) -- (253.338,100.672) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (275.473,111.947) .. controls (267.105,94.571) and (258.737,77.194) .. (250.369,59.818);
+\path[draw=none,fill=edgeColor2]  (257.564,74.759) -- (257.905,82.736) -- (260.078,79.979) -- (263.588,79.999) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (248.537,60.236) .. controls (248.537,79.522) and (248.537,98.809) .. (248.537,118.095);
+\path[draw=none,fill=edgeColor2]  (248.537,101.511) -- (251.691,94.177) -- (248.537,95.717) -- (245.383,94.177) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (250.369,118.513) .. controls (258.737,101.137) and (267.105,83.76) .. (275.473,66.384);
+\path[draw=none,fill=edgeColor2]  (268.278,81.325) -- (262.254,86.565) -- (265.764,86.546) -- (267.937,89.302) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (274.004,65.213) .. controls (258.925,77.237) and (243.847,89.262) .. (228.768,101.287);
+\path[draw=none,fill=edgeColor2]  (241.733,90.947) -- (249.434,88.84) -- (246.263,87.335) -- (245.501,83.909) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (229.583,102.98) .. controls (248.386,98.688) and (267.189,94.397) .. (285.991,90.105);
+\path[draw=none,fill=edgeColor2]  (269.824,93.795) -- (261.972,92.353) -- (264.175,95.085) -- (263.375,98.502) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (290.108,89.166) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (277.305,62.58) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (248.537,56.013) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (225.466,74.411) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (225.466,103.92) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (248.537,122.318) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (277.305,115.751) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (285.173,45.289) {$\sigma _{3}$};
+\path[draw=nodeRim4,fill=nodeFill4,line width=\rimWidthAltAltAlt] (133.896,300.834) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (133.896,300.834) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (163.784,301.774) .. controls (144.982,306.066) and (126.179,310.357) .. (107.376,314.649);
+\path[draw=none,fill=edgeColor2]  (123.544,310.959) -- (131.396,312.401) -- (129.193,309.669) -- (129.992,306.252) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (106.561,312.956) .. controls (121.639,300.931) and (136.718,288.906) .. (151.796,276.881);
+\path[draw=none,fill=edgeColor2]  (138.831,287.221) -- (131.131,289.328) -- (134.301,290.834) -- (135.063,294.26) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (153.266,278.053) .. controls (144.898,295.429) and (136.53,312.806) .. (128.162,330.182);
+\path[draw=none,fill=edgeColor2]  (135.357,315.241) -- (141.381,310.001) -- (137.871,310.021) -- (135.698,307.264) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (126.33,329.764) .. controls (126.33,310.478) and (126.33,291.191) .. (126.33,271.905);
+\path[draw=none,fill=edgeColor2]  (126.33,288.489) -- (123.176,295.823) -- (126.33,294.283) -- (129.483,295.823) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (128.162,271.487) .. controls (136.53,288.863) and (144.898,306.24) .. (153.266,323.616);
+\path[draw=none,fill=edgeColor2]  (146.071,308.675) -- (145.73,300.698) -- (143.557,303.454) -- (140.047,303.435) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (151.796,324.787) .. controls (136.718,312.763) and (121.639,300.738) .. (106.561,288.713);
+\path[draw=none,fill=edgeColor2]  (119.526,299.053) -- (123.294,306.091) -- (124.056,302.665) -- (127.227,301.16) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (107.376,287.02) .. controls (126.179,291.312) and (144.982,295.603) .. (163.784,299.895);
+\path[draw=none,fill=edgeColor2]  (147.617,296.205) -- (141.168,291.498) -- (141.968,294.915) -- (139.764,297.647) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (167.901,300.834) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (155.098,274.249) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (126.33,267.682) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (103.259,286.08) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (103.259,315.589) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (126.33,333.987) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (155.098,327.42) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (104.827,357.659) {$\sigma _{4}$};
+\path[draw=nodeRim4,fill=nodeFill4,line width=\rimWidthAltAltAlt] (256.104,300.834) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (256.104,300.834) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (286.807,303.467) .. controls (275.151,312.763) and (263.494,322.058) .. (251.838,331.354);
+\path[draw=none,fill=edgeColor2]  (261.21,323.88) -- (268.911,321.773) -- (265.74,320.267) -- (264.978,316.841) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (246.705,330.182) .. controls (240.236,316.75) and (233.767,303.317) .. (227.299,289.885);
+\path[draw=none,fill=edgeColor2]  (232.5,300.685) -- (232.84,308.661) -- (235.014,305.905) -- (238.523,305.925) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (229.583,285.141) .. controls (244.118,281.823) and (258.653,278.506) .. (273.188,275.188);
+\path[draw=none,fill=edgeColor2]  (261.502,277.856) -- (253.649,276.413) -- (255.853,279.145) -- (255.053,282.562) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (277.305,278.471) .. controls (277.305,293.38) and (277.305,308.289) .. (277.305,323.198);
+\path[draw=none,fill=edgeColor2]  (277.305,311.211) -- (280.459,303.876) -- (277.305,305.416) -- (274.151,303.876) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (273.188,326.481) .. controls (258.653,323.163) and (244.118,319.846) .. (229.583,316.528);
+\path[draw=none,fill=edgeColor2]  (241.27,319.196) -- (247.719,323.902) -- (246.919,320.485) -- (249.122,317.753) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (227.299,311.784) .. controls (233.767,298.352) and (240.236,284.919) .. (246.705,271.487);
+\path[draw=none,fill=edgeColor2]  (241.504,282.287) -- (235.48,287.527) -- (238.99,287.507) -- (241.163,290.263) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (251.838,270.315) .. controls (263.494,279.611) and (275.151,288.906) .. (286.807,298.202);
+\path[draw=none,fill=edgeColor2]  (277.435,290.728) -- (273.667,283.689) -- (272.905,287.115) -- (269.734,288.621) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (290.108,300.834) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (277.305,274.249) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (248.537,267.682) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (225.466,286.08) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (225.466,315.589) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (248.537,333.987) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (277.305,327.42) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (285.173,357.659) {$\sigma _{5}$};
+\path[draw=nodeRim4,fill=nodeFill4,line width=\rimWidthAltAltAlt] (72.793,195) ellipse [x radius=42.895pt,y radius=42.895pt];
+\path[draw=nodeRim2,fill=none,line width=\rimWidthAlt,dash pattern=on 3.867pt off 3.867pt] (72.793,195) ellipse [x radius=34.005pt,y radius=34.005pt];
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (104.965,198.805) .. controls (101.919,205.13) and (98.873,211.456) .. (95.827,217.781);
+\path[draw=none,fill=edgeColor2]  (97.434,214.443) -- (103.458,209.204) -- (99.948,209.223) -- (97.775,206.467) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (89.877,222.526) .. controls (83.033,224.088) and (76.188,225.65) .. (69.343,227.212);
+\path[draw=none,fill=edgeColor2]  (72.955,226.388) -- (80.807,227.831) -- (78.604,225.099) -- (79.404,221.681) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (61.925,225.519) .. controls (56.436,221.142) and (50.946,216.764) .. (45.457,212.387);
+\path[draw=none,fill=edgeColor2]  (48.354,214.697) -- (52.122,221.735) -- (52.884,218.309) -- (56.054,216.804) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (42.156,205.531) .. controls (42.156,198.51) and (42.156,191.49) .. (42.156,184.469);
+\path[draw=none,fill=edgeColor2]  (42.156,188.173) -- (39.002,195.508) -- (42.156,193.968) -- (45.31,195.508) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (45.457,177.613) .. controls (50.946,173.236) and (56.436,168.858) .. (61.925,164.481);
+\path[draw=none,fill=edgeColor2]  (59.028,166.791) -- (51.328,168.898) -- (54.498,170.403) -- (55.26,173.829) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (69.343,162.788) .. controls (76.188,164.35) and (83.033,165.912) .. (89.877,167.474);
+\path[draw=none,fill=edgeColor2]  (86.266,166.65) -- (79.817,161.943) -- (80.617,165.361) -- (78.413,168.093) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (95.827,172.219) .. controls (98.873,178.544) and (101.919,184.87) .. (104.965,191.195);
+\path[draw=none,fill=edgeColor2]  (103.358,187.858) -- (103.017,179.881) -- (100.844,182.637) -- (97.334,182.618) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (106.797,195) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (93.994,168.414) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (65.226,161.848) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (42.156,180.246) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (42.156,209.754) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill3,line width=\rimWidthAltAlt] (65.226,228.152) ellipse [x radius=3.674pt,y radius=3.674pt];
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (93.994,221.586) ellipse [x radius=3.674pt,y radius=3.674pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=2.088,yscale=2.088] at (14.653,201.474) {$\sigma _{6}$};
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText2,xscale=1.934,yscale=1.934] at (195,193.26) {$\times  3$};
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.315,yscale=1.315] at (195,212.998) {$\mathrm{mod}\,7$};
+\end{tikzpicture}
+\end{document}

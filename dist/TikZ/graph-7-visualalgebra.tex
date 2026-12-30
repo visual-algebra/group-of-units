@@ -1,0 +1,45 @@
+% Visual Algebra
+% Requires visualalgebra.sty v0.2
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{visualalgebra}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,line join=round,line cap=round,font=\normalsize]
+% Colors
+\colorlet{edgeColor}{eRed}
+\definecolor{nodeFill}{RGB}{255,235,148}
+\definecolor{nodeRim}{RGB}{9,112,101}
+\definecolor{labelText}{RGB}{27,51,62}
+\definecolor{nodeFill2}{RGB}{244,248,248}
+\definecolor{nodeRim2}{RGB}{52,73,80}
+% Line widths and label sizes (1 = original size)
+\def\edgeWidth{2.418pt}
+\def\rimWidth{2.028pt}
+\def\rimWidthAlt{1.248pt}
+\def\labelScale{1}
+% Diagram
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (310.05,143.765) .. controls (294.97,117.645) and (279.89,91.526) .. (264.81,65.407);
+\path[draw=none,fill=edgeColor]  (284.77,99.979) -- (286.128,111.48) -- (288.973,107.258) -- (294.052,106.905) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (125.19,65.407) .. controls (110.11,91.526) and (95.03,117.645) .. (79.95,143.765);
+\path[draw=none,fill=edgeColor]  (99.91,109.192) -- (109.192,102.266) -- (104.113,101.914) -- (101.268,97.691) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (240.24,51.221) .. controls (210.08,51.221) and (179.92,51.221) .. (149.76,51.221);
+\path[draw=none,fill=edgeColor]  (189.68,51.221) -- (200.32,55.796) -- (198.085,51.221) -- (200.32,46.646) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (149.76,264.679) .. controls (179.92,264.679) and (210.08,264.679) .. (240.24,264.679);
+\path[draw=none,fill=edgeColor]  (200.32,264.679) -- (189.68,260.104) -- (191.915,264.679) -- (189.68,269.254) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (264.81,250.493) .. controls (279.89,224.374) and (294.97,198.255) .. (310.05,172.135);
+\path[draw=none,fill=edgeColor]  (290.09,206.708) -- (280.808,213.634) -- (285.887,213.986) -- (288.732,218.209) -- cycle;
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (79.95,172.135) .. controls (95.03,198.255) and (110.11,224.374) .. (125.19,250.493);
+\path[draw=none,fill=edgeColor]  (105.23,215.921) -- (103.872,204.42) -- (101.027,208.642) -- (95.948,208.995) -- cycle;
+\path[draw=nodeRim,fill=nodeFill,line width=\rimWidth] (318.24,157.95) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (318.24,162.723) {$1$};
+\path[draw=nodeRim2,fill=nodeFill2,line width=\rimWidthAlt] (133.38,51.221) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (133.38,55.994) {$2$};
+\path[draw=nodeRim2,fill=nodeFill2,line width=\rimWidthAlt] (256.62,51.221) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (256.62,55.994) {$3$};
+\path[draw=nodeRim2,fill=nodeFill2,line width=\rimWidthAlt] (133.38,264.679) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (133.38,269.452) {$4$};
+\path[draw=nodeRim2,fill=nodeFill2,line width=\rimWidthAlt] (256.62,264.679) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (256.62,269.452) {$5$};
+\path[draw=nodeRim2,fill=nodeFill2,line width=\rimWidthAlt] (71.76,157.95) ellipse [x radius=16.38pt,y radius=16.38pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.54,yscale=1.54] at (71.76,162.723) {$6$};
+\end{tikzpicture}
+\end{document}

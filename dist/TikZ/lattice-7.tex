@@ -1,0 +1,23 @@
+% Visual Algebra
+% Compile this file directly, or copy the tikzpicture into a document with tikz and amssymb.
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amssymb}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,line join=round,line cap=round,font=\normalsize]
+% Colors
+\definecolor{edgeColor}{RGB}{83,105,113}
+\definecolor{labelText}{RGB}{27,51,62}
+% Line widths and label sizes (1 = original size)
+\def\edgeWidth{1.287pt}
+\def\labelScale{1}
+% Diagram
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (187.587,247.973) -- (124.029,154.574);
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (202.413,247.973) -- (265.971,154.574);
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (124.029,127.518) -- (186.021,34.119);
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (265.971,127.518) -- (203.979,34.119);
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.853,yscale=1.853] at (195,267.246) {$1$};
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.853,yscale=1.853] at (115.05,146.791) {$\langle 2\rangle $};
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.853,yscale=1.853] at (274.95,146.791) {$\langle 6\rangle $};
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.853,yscale=1.853] at (195,26.335) {$U_{7}$};
+\end{tikzpicture}
+\end{document}

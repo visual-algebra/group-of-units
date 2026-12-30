@@ -1,0 +1,56 @@
+% Visual Algebra
+% Compile this file directly, or copy the tikzpicture into a document with tikz and amssymb.
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amssymb}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,line join=round,line cap=round,font=\normalsize]
+% Colors
+\definecolor{edgeColor}{RGB}{181,195,197}
+\definecolor{nodeRim}{RGB}{153,176,177}
+\definecolor{edgeColor2}{RGB}{227,44,50}
+\definecolor{nodeFill}{RGB}{240,244,244}
+\definecolor{nodeRim2}{RGB}{27,51,62}
+\definecolor{labelText}{RGB}{27,51,62}
+\definecolor{nodeFill2}{RGB}{255,235,148}
+\definecolor{nodeRim3}{RGB}{9,112,101}
+\definecolor{nodeFill3}{RGB}{247,251,250}
+% Line widths and label sizes (1 = original size)
+\def\edgeWidth{1.107pt}
+\def\rimWidth{1.252pt}
+\def\edgeWidthAlt{3.37pt}
+\def\rimWidthAlt{1.444pt}
+\def\rimWidthAltAlt{2.504pt}
+\def\labelScale{1}
+% Diagram
+\path[draw=edgeColor,fill=none,line width=\edgeWidth]  (23.593,195) -- (366.407,195) (195,23.593) -- (195,366.407);
+\path[draw=nodeRim,fill=none,line width=\rimWidth,dash pattern=on 3.852pt off 3.852pt] (195,195) ellipse [x radius=142.519pt,y radius=142.519pt];
+\path[draw=edgeColor2,fill=none,opacity=0.21,line width=\edgeWidthAlt]  (337.519,195) .. controls (395.152,137.367) and (395.152,252.633) .. (337.519,195);
+\path[draw=none,fill=edgeColor2,opacity=0.21]  (379.975,202.3) -- (390.454,192.027) -- (384.016,192.446) -- (379.727,187.627) -- cycle;
+\path[draw=nodeRim2,fill=nodeFill,opacity=0.21,line width=\rimWidthAlt] (337.519,195) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926,opacity=0.21] at (337.519,200.97) {$1$};
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (264.144,88.074) .. controls (204.866,101.604) and (145.588,115.134) .. (86.31,128.664);
+\path[draw=none,fill=edgeColor2]  (167.998,110.019) -- (183.875,112.936) -- (179.42,107.412) -- (181.037,100.502) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (172.061,74.274) .. controls (206.402,145.585) and (240.743,216.895) .. (275.085,288.206);
+\path[draw=none,fill=edgeColor2]  (226.79,187.921) -- (226.101,171.793) -- (221.707,177.365) -- (214.61,177.326) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (82.406,120.555) .. controls (104.096,103.258) and (125.786,85.96) .. (147.476,68.663);
+\path[draw=none,fill=edgeColor2]  (120.738,89.986) -- (105.168,94.247) -- (111.579,97.291) -- (113.12,104.218) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (82.406,269.445) .. controls (104.096,286.742) and (125.786,304.04) .. (147.476,321.337);
+\path[draw=none,fill=edgeColor2]  (120.738,300.014) -- (113.12,285.782) -- (111.579,292.709) -- (105.168,295.753) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (172.061,315.726) .. controls (206.402,244.415) and (240.743,173.105) .. (275.085,101.794);
+\path[draw=none,fill=edgeColor2]  (226.79,202.079) -- (214.61,212.674) -- (221.707,212.635) -- (226.101,218.207) -- cycle;
+\path[draw=edgeColor2,fill=none,line width=\edgeWidthAlt]  (264.144,301.926) .. controls (204.866,288.396) and (145.588,274.866) .. (86.31,261.336);
+\path[draw=none,fill=edgeColor2]  (167.998,279.981) -- (181.037,289.498) -- (179.42,282.588) -- (183.875,277.064) -- cycle;
+\path[draw=nodeRim3,fill=nodeFill2,line width=\rimWidthAltAlt] (283.859,83.575) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (283.859,89.545) {$\zeta $};
+\path[draw=nodeRim2,fill=nodeFill3,line width=\rimWidthAlt] (163.287,56.055) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (163.287,62.025) {$\zeta ^{2}$};
+\path[draw=nodeRim2,fill=nodeFill3,line width=\rimWidthAlt] (66.595,133.164) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (66.595,139.134) {$\zeta ^{3}$};
+\path[draw=nodeRim2,fill=nodeFill3,line width=\rimWidthAlt] (66.595,256.836) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (66.595,262.807) {$\zeta ^{4}$};
+\path[draw=nodeRim2,fill=nodeFill3,line width=\rimWidthAlt] (163.287,333.945) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (163.287,339.916) {$\zeta ^{5}$};
+\path[draw=nodeRim2,fill=nodeFill3,line width=\rimWidthAlt] (283.859,306.425) ellipse [x radius=20.222pt,y radius=20.222pt];
+\node[scale=\labelScale,anchor=base,inner sep=0pt,text=labelText,xscale=1.926,yscale=1.926] at (283.859,312.396) {$\zeta ^{6}$};
+\end{tikzpicture}
+\end{document}
