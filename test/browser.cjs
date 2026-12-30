@@ -38,6 +38,13 @@ const fs=require('node:fs');
     }
     await go();
     assert.equal(await loc('.sample').count(),9);
+    assert.equal(await loc('.directory-list tbody tr').count(),25);
+    assert.doesNotMatch(await loc('.directory-list').textContent(),/…/);
+    await act('groups-page',1);
+    assert.equal((await loc('.directory-list tbody td').first().textContent()).trim(),'U27');
+    await loc('[data-input=perPage]').selectOption('50');
+    assert.equal(await loc('.directory-list tbody tr').count(),50);
+    await loc('.directory-list td:nth-child(4)').nth(41).getByText(/⋯/).first().waitFor();    assert.doesNotMatch(await loc('.directory-list td:nth-child(4)').nth(3).textContent(),/⋯/);
     await loc('#order').fill('4');
     assert.equal(await loc('.directory-list tbody tr').count(),4);
     await loc('#start button').click();

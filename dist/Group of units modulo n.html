@@ -444,7 +444,7 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
 .sample strong{font-size:14px;font-weight:600}
 .sample small{display:block;font-size:13px;font-weight:400;color:var(--soft);line-height:1.35;margin-top:4px}
 #order{font:14px system-ui;width:62px;height:35px;margin-left:5px}
-.directory-list{max-height:390px;overflow:auto;margin:10px 0}
+.directory-list{overflow:auto;margin:10px 0}
 .directory-list table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
 .directory-list td,.directory-list th{padding:7px 12px}
 .directory-list th{background:#edf5f2;color:var(--soft);font-weight:550;position:sticky;top:0;z-index:1}
@@ -580,7 +580,7 @@ a.choose{border:1px solid var(--border);border-radius:8px}
  #workspace.units .action .player{margin-top:4px}
  #workspace.units .action:not(.expanded),#workspace.units .table-panel,#workspace.units .lattice{min-height:0}
  #workspace.units .panel:not(.expanded) .board svg{min-height:174px}
- #workspace.units .table-panel .cayley td,#workspace.units .table-panel .cayley th{min-width:27px;height:27px;padding:2px 5px}
+
 }
 @media(min-width:971px){
  #workspace.units:not(.dense) .panel:not(.expanded) .board{height:clamp(175px,calc(50vh - 227px),340px)}
@@ -592,7 +592,7 @@ a.choose{border:1px solid var(--border);border-radius:8px}
 .catalog .query{width:240px;max-width:100%;font:14px system-ui;color:var(--ink);background:white;padding:7px 10px;border:1px solid #aec7c4;border-radius:8px;margin-left:4px}
 .catalog .filters{gap:9px 18px}
 .catalog .matches,.catalog-hint{font-size:13px;margin:10px 0 4px}
-#dialog .directory-list{max-height:55vh}
+#dialog .directory-list{max-height:calc(91vh - 245px);min-height:125px}
 .directory-list td{padding-block:5px}
 .directory-list td:nth-child(4) .link{color:var(--ink)}
 .directory-list td:nth-child(4) .link:hover{color:var(--green)}
@@ -627,6 +627,16 @@ button.gen[aria-pressed=true]{border-color:currentColor;background:#f6faf9}
 #tikz-view textarea{display:block;box-sizing:border-box;width:100%;height:min(48dvh,480px);margin:15px 0;padding:12px;border:1px solid #cad8d8;border-radius:8px;background:#f7faf9;color:#172b34;font:13px/1.5 monospace;resize:vertical}
 #tikz-view [role=status]{color:#09655d}
 #tikz-view .requirements{margin:10px 0;overflow-wrap:anywhere}
+.table-panel .table-scroll{container-type:inline-size;width:94%;--room:clamp(280px,39vh,430px);--cell:max(30px,calc(min(100cqw,var(--room)) / var(--cells) - 3px))}
+.table-panel table.cayley{margin:auto;font-size:clamp(15px,calc(var(--cell)*.45),28px)}
+#workspace .table-panel table.cayley :is(td,th){min-width:var(--cell);height:var(--cell);padding:2px}
+@media(min-width:971px){
+ #workspace.units .panel.table-panel:not(.expanded) .table-scroll{--room:clamp(214px,calc(50vh - 170px),389px)}
+}
+.table-panel.expanded .table-scroll{--room:75vh}
+.directory-list td:nth-child(4){width:52%}
+.directory-list td:nth-child(4) .link{display:block;white-space:nowrap;text-align:left;container-type:inline-size;min-width:180px}
+.directory-list td:nth-child(4) .math{display:block;white-space:nowrap;line-height:1.5;overflow-x:auto}
 
 </style>
   <style>
@@ -1360,7 +1370,7 @@ const Draw=(()=>{
   const {range,gcd,rootOrder,lattice}=Algebra;
   const colors=['#d42d39','#1565bd','#098447','#8539a6','#cd6400','#885034','#007e86','#b72b78','#5653ba','#77770c','#87604e','#33748e'];
   const ink='#1b333e',red=colors[0],teal='#096b60',tau=Math.PI*2;
-  const color=i=>colors[i]||'hsl('+(i*137.508%360)+' 70% 35%)';
+  const color=i=>['#e33441','#2079df','#109a54','#a149c7','#e47812','#ad5a3a','#0098a3','#d53889','#6962d3','#94910b','#a8755b','#398da8'][i]||'hsl('+(i*137.508%360)+' 70% 44%)';
   const polar=(a,r)=>[r*Math.cos(tau*a),-r*Math.sin(tau*a)];
   const move=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
   const at=([x,y])=>'translate('+x+' '+y+')';
@@ -1647,7 +1657,9 @@ const Draw=(()=>{
     return svg(`<g opacity="${1-t}">${muted}<g opacity="${all?1:.21}">${faint}</g></g>`+lines+nodes,'Action of the units on the roots of unity',405,405);
   }
   function hasse(G,chosen,notation,availableWidth=560,availableHeight=310) {
-    const {Hs,edges}=lattice(G);
+    const data=lattice(G),edges=data.edges;
+    const orders=[...new Set(data.Hs.map(h=>h.xs.length))].sort((a,b)=>a-b);
+    const Hs=data.Hs.map(h=>({...h,level:orders.indexOf(h.xs.length)}));
     const layers=[],neighbors=Hs.map(()=>[]);
     for(const H of Hs) (layers[H.level]??=[]).push(H);
     for(const [i,j] of edges){ neighbors[i].push(j);neighbors[j].push(i); }
@@ -1659,7 +1671,7 @@ const Draw=(()=>{
       const dir=pass%2?1:-1;
       for(const row of dir===1?layers:layers.slice().reverse()){
         const avg=H=>{
-          const ns=neighbors[H.i].filter(j=>Hs[j].level===H.level-dir);
+          const ns=neighbors[H.i].filter(j=>(H.level-Hs[j].level)*dir>0);
           return ns.reduce((s,j)=>s+x[j],0)/(ns.length||1);
         };
         row.sort((a,b)=>avg(a)-avg(b));
@@ -1668,7 +1680,7 @@ const Draw=(()=>{
     }
     const label=H=>{
       if(H.xs.length===1)return G.units?'1':notation==='add'?'0':'1';
-      if(H.xs.length===G.els.length)return (G.units?'U':notation==='add'?'ℤ':'C')+'<tspan dy=".28em" font-size="75%">'+G.n+'</tspan>';
+      if(H.xs.length===G.els.length)return (G.units?'<tspan font-family="Letter,serif">U</tspan>':notation==='add'?'ℤ':'C')+'<tspan dy=".28em" font-size="75%">'+G.n+'</tspan>';
       if(!G.units&&notation!=='add') return '⟨'+exp('ζ',H.gens[0])+'<tspan dy=".343em">⟩</tspan>';
       return '⟨'+H.gens.join(',')+'⟩';
     };
@@ -1678,14 +1690,18 @@ const Draw=(()=>{
       1.02+H.gens.join('').length*.51+(H.gens.length-1)*.29;
     const totals=layers.map(row=>row.reduce((s,H)=>s+em(H)+.44,0));
     const demand=Math.max(...totals);
-    const width=Math.max(220,availableWidth,demand*8.6);
-    const height=Math.max(170,availableHeight,layers.length*33);
-    const font=Math.min(18,height/(layers.length*2.25),(width-8)/demand);
+    const rail=availableWidth<360?36:46;
+    const width=Math.max(220,availableWidth,demand*8.6+2*rail)-2*rail;
+    const height=Math.max(170,availableHeight,layers.length*32+28);
+    const font=Math.min(25,(height-24)/(layers.length*1.8),(width-8)/demand);
     const point=[];
+    const rowY=i=>layers.length===1?10:12+(.5-i/(layers.length-1))*(height-66);
+    const side=width/2+rail/2;
+    const railFont=rail===36?13:15;
     layers.forEach((row,level)=>{
       const span=Math.min(width-8,Math.max(width*.82,totals[level]*font));
       const gap=(span-totals[level]*font)/row.length;
-      const y=layers.length===1?0:(.5-level/(layers.length-1))*(height-40);
+      const y=rowY(level);
       let left=-span/2;
       for(const H of row){
         const cell=(em(H)+.44)*font+gap;
@@ -1694,11 +1710,16 @@ const Draw=(()=>{
       }
     });
     const end=(i,j)=>{
-      const [x,y]=point[i],[u,v]=point[j],dy=Math.sign(v-y)*(Hs[i].level===0||Hs[i].level===layers.length-1?18:font)*.73;
+      const [x,y]=point[i],[u,v]=point[j],dy=Math.sign(v-y)*(Hs[i].level===0||Hs[i].level===layers.length-1?Math.max(17,font):font)*.73;
       const limit=font*em(Hs[i])*.4;
       return [x+Math.max(-limit,Math.min(limit,dy*(u-x)/(v-y))),y+dy];
     };
     let body='';
+    body+='<g class="axis">'+text([-side,18-height/2],'Index',railFont,teal)+text([side,18-height/2],'Order',railFont,teal)+'</g>';
+    orders.forEach((order,i)=>{
+      const size=Math.min(20,Math.max(railFont,font*.8));
+      body+=text([-side,rowY(i)],G.els.length/order,size,teal)+text([side,rowY(i)],order,size,teal);
+    });
     const dense=demand>42;
     for(const [i,j] of edges) {
       const near=i===chosen||j===chosen;
@@ -1709,9 +1730,9 @@ const Draw=(()=>{
       const active=H.i===chosen,w=font*(em(H)+.4);
       body+=`<g class="subgroup" transform="${at(point[H.i])}" aria-pressed="${active}" ${nodeAttrs('subgroup',H.i,'Order '+H.xs.length+', generated by '+H.gens.join(', '))}`+
         `<rect x="${-w/2}" y="${-.68*font}" width="${w}" height="${1.36*font}" fill="transparent"/>`+
-        text([0,0],label(H),rowEnd?18:font,active?teal:ink)+'</g>';
+        text([0,0],label(H),rowEnd?Math.max(17,font):font,active?teal:ink)+'</g>';
     }
-    return svg(body,'Subgroup lattice of U'+G.n,width,height);
+    return svg(body,'Subgroup lattice of U'+G.n,width+2*rail,height);
   }
   return {color,rootAction,roots,cartesian,graph,hasse,wiring,automorphisms,autoColor,text,svg,exp};
 })();
@@ -2069,7 +2090,7 @@ function home() {
 function heroGraph(s){
   return D.svg(D.wiring(7,s),'Step '+s,378,378);
 }
-let catalogue;
+let catalogue,perPage=25;
 function browser(){
   return `<div class="catalog">
     <div class="row filters">
@@ -2080,6 +2101,7 @@ function browser(){
       ${btn('reset-search','Reset','link')}
     </div>
     <p class="matches" role="status"></p><div class="directory-list"></div>
+    <div class="row pager"><label>Show ${select('perPage',[25,50,100],perPage,'Groups per page')}</label><span class="push range"></span>${btn('groups-page','Previous','choose',-1)}${btn('groups-page','Next','choose',1)}</div>
     <p class="catalog-hint">Select a group type to find all isomorphic groups. Select a polynomial to explore its roots.</p>
   </div>`;
 }
@@ -2096,13 +2118,40 @@ function queryKey(str){
   }
   return parts.sort((a,b)=>a-b).join(',');
 }
-function directory(){
+// Measure typeset terms so a sparse high-degree polynomial can still fit in full.
+const fitPolynomials=new ResizeObserver(entries=>{
+  const rows=entries.map(({target})=>{
+    const full=target.dataset.full??=target.innerHTML;
+    target.innerHTML=full;
+    return {target,terms:full.split(/ (?=[+−] )/),lo:1,hi:0};
+  });
+  for(const row of rows){
+    const {target,terms}=row;
+    if(target.scrollWidth>target.clientWidth&&terms.length>2)row.hi=Math.max(1,terms.length-3);
+  }
+  for(let active=rows.filter(r=>r.hi);active.length;){
+    for(const r of active){
+      r.mid=Math.ceil((r.lo+r.hi)/2);
+      const tail=r.terms.slice(r.compact||r.terms.length===3?-1:-2).join(' ');
+      r.target.innerHTML=r.terms.slice(0,r.mid).join(' ')+' + ⋯ '+tail;
+    }
+    active=active.filter(r=>{
+      if(r.target.scrollWidth>r.target.clientWidth){
+        if(r.mid===1&&!r.compact){r.compact=true;r.hi=1;return true}
+        if(r.mid===1)return false;
+        r.hi=r.mid-1;
+      }else r.lo=r.mid;
+      return r.mid!==r.lo||r.lo<r.hi;
+    });
+  }
+});
+function directory(page=0){
   if(!catalogue)catalogue=range(MAX-1).map(i=>{
     const g=A.group(i+2),ds=g.basis.map(a=>g.orders[a]);
     const terms=A.phi(g.n);
-    const preview=poly(terms).split(' ').slice(0,7).join(' ');
+    const preview=poly(terms);
     return {n:g.n,order:g.els.length,cyclic:ds.length<=1,iso:type(g),key:g.elementary.join(','),
-      ds:ds.length?ds:[1],preview:preview+(terms.filter(Boolean).length>4?' …':'')};
+      ds:ds.length?ds:[1],preview};
   });
   const filter=$('[data-input=filter]').value,order=$('#order').value,sort=$('[data-input=sort]').value;
   const q=$('.query').value.trim(),key=queryKey(q);
@@ -2113,11 +2162,19 @@ function directory(){
   if(sort==='Order')gs.sort((a,b)=>a.order-b.order);
   $('.matches').textContent=gs.length+' of '+catalogue.length+' groups · 2 ≤ n ≤ '+MAX;
   const box=$('.directory-list');
-  box.innerHTML=gs.length?`<table><thead><tr><th>Group</th><th>Order</th><th>Isomorphic to</th><th>Cyclotomic polynomial</th><th>Compare</th></tr></thead><tbody>${gs.map(g=>{
+  const first=page*perPage,last=Math.min(gs.length,first+perPage);
+  box.dataset.page=page;
+  $('.pager .range').textContent=gs.length?(first+1)+'–'+last+' of '+gs.length:'';
+  const [prev,next]=$$('.pager button');
+  prev.disabled=!page;
+  next.disabled=last>=gs.length;
+  box.innerHTML=gs.length?`<table><thead><tr><th>Group</th><th>Order</th><th>Isomorphic to</th><th>Cyclotomic polynomial</th><th>Compare</th></tr></thead><tbody>${gs.slice(first,last).map(g=>{
     const match=catalogue.find(h=>h.order===g.order&&h.iso!==g.iso)||catalogue.find(h=>h.order===g.order&&h.n!==g.n);
     const pick=S.mode==='compare'?btn('pick-group',math(U(g.n))+icon('arrow',14),'link',g.n):link(route(g.n),math(U(g.n))+' '+icon('arrow',14));
     return '<tr><td>'+pick+'</td><td>'+g.order+'</td><td>'+btn('same-group',math(g.iso),'link',g.ds.map(d=>'C'+d).join(' × '),'title="Show all groups of this type"')+'</td><td>'+link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+g.preview))+'</td><td>'+(match?link(route(g.n,'&compare='+match.n),icon('compare',15)+math(U(match.n))):'—')+'</td></tr>';
   }).join('')}</tbody></table>`:'<p>No matching groups. Try U105, C12, C2 × C2 or V4.</p>';
+  fitPolynomials.disconnect();
+  box.querySelectorAll('td:nth-child(4) .math').forEach(el=>fitPolynomials.observe(el));
   box.scrollTop=0;
 }
 document.addEventListener('submit',e=>{
@@ -2223,7 +2280,7 @@ function table(g) {
   const head=x=>'<th '+labels[x]+'</th>';
   return `<div class="table-info row"><span class="math" role="status">${units?'Multiplication modulo '+n:additive?'Addition modulo '+n:'Multiplication in '+C(n)}</span>
     ${short?'<div class="row">'+ib('page','prev','Previous rows',-1,!page?'disabled':'')+'Rows '+(page*48+1)+'–'+Math.min(els.length,page*48+48)+ib('page','next','Next rows',1,page===pages-1?'disabled':'')+'</div>':''}</div>
-    <div class="table-scroll"><table class="cayley math" data-n="${n}"><thead><tr><th>${symbol}</th>${els.map(head).join('')}</tr></thead><tbody>
+    <div class="table-scroll" style="--cells:${els.length+1}"><table class="cayley math" data-n="${n}"><thead><tr><th>${symbol}</th>${els.map(head).join('')}</tr></thead><tbody>
     ${els.slice(page*48,page*48+48).map(a=>'<tr>'+head(a)+els.map(b=>`<td data-a="${a}" data-b="${b}" ${labels[op(a,b)]}</td>`).join('')+'</tr>').join('')}
     </tbody></table></div><p class="centered">Choose a cell to see the calculation.</p>`;
 }
@@ -2686,6 +2743,10 @@ function action(act,v,el){
       panel.querySelectorAll('[data-layer]').forEach(layer=>layer.style.opacity=on?(layer.dataset.layer===v?'1':'.055'):'');
       return;
     }
+    case 'groups-page':
+      directory(Number($('.directory-list').dataset.page)+x);
+      $('.catalog').scrollIntoView({block:'start'});
+      return;
     case 'browse':
       S.target=v;
       modal(S.mode==='compare'?'Choose the '+(v==='second'?'second':'first')+' group':'Browse unit groups',browser());
@@ -2782,6 +2843,7 @@ document.addEventListener('change',e=>{
     S.progress=Math.round(S.progress);paint();updateHash();return;
   }
   const {value:v,id}=e.target,key=e.target.dataset.input;
+  if(key==='perPage'){perPage=Number(e.target.value);return directory()}
   if(key==='filter'||key==='sort')return directory();
   if(S.mode==='home')return;
   if(id==='modulus'||id==='second'){stop();return changeN(+v,id);}

@@ -413,7 +413,7 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
 .sample strong{font-size:14px;font-weight:600}
 .sample small{display:block;font-size:13px;font-weight:400;color:var(--soft);line-height:1.35;margin-top:4px}
 #order{font:14px system-ui;width:62px;height:35px;margin-left:5px}
-.directory-list{max-height:390px;overflow:auto;margin:10px 0}
+.directory-list{overflow:auto;margin:10px 0}
 .directory-list table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
 .directory-list td,.directory-list th{padding:7px 12px}
 .directory-list th{background:#edf5f2;color:var(--soft);font-weight:550;position:sticky;top:0;z-index:1}
@@ -549,7 +549,7 @@ a.choose{border:1px solid var(--border);border-radius:8px}
  #workspace.units .action .player{margin-top:4px}
  #workspace.units .action:not(.expanded),#workspace.units .table-panel,#workspace.units .lattice{min-height:0}
  #workspace.units .panel:not(.expanded) .board svg{min-height:174px}
- #workspace.units .table-panel .cayley td,#workspace.units .table-panel .cayley th{min-width:27px;height:27px;padding:2px 5px}
+
 }
 @media(min-width:971px){
  #workspace.units:not(.dense) .panel:not(.expanded) .board{height:clamp(175px,calc(50vh - 227px),340px)}
@@ -561,7 +561,7 @@ a.choose{border:1px solid var(--border);border-radius:8px}
 .catalog .query{width:240px;max-width:100%;font:14px system-ui;color:var(--ink);background:white;padding:7px 10px;border:1px solid #aec7c4;border-radius:8px;margin-left:4px}
 .catalog .filters{gap:9px 18px}
 .catalog .matches,.catalog-hint{font-size:13px;margin:10px 0 4px}
-#dialog .directory-list{max-height:55vh}
+#dialog .directory-list{max-height:calc(91vh - 245px);min-height:125px}
 .directory-list td{padding-block:5px}
 .directory-list td:nth-child(4) .link{color:var(--ink)}
 .directory-list td:nth-child(4) .link:hover{color:var(--green)}
@@ -596,3 +596,13 @@ button.gen[aria-pressed=true]{border-color:currentColor;background:#f6faf9}
 #tikz-view textarea{display:block;box-sizing:border-box;width:100%;height:min(48dvh,480px);margin:15px 0;padding:12px;border:1px solid #cad8d8;border-radius:8px;background:#f7faf9;color:#172b34;font:13px/1.5 monospace;resize:vertical}
 #tikz-view [role=status]{color:#09655d}
 #tikz-view .requirements{margin:10px 0;overflow-wrap:anywhere}
+.table-panel .table-scroll{container-type:inline-size;width:94%;--room:clamp(280px,39vh,430px);--cell:max(30px,calc(min(100cqw,var(--room)) / var(--cells) - 3px))}
+.table-panel table.cayley{margin:auto;font-size:clamp(15px,calc(var(--cell)*.45),28px)}
+#workspace .table-panel table.cayley :is(td,th){min-width:var(--cell);height:var(--cell);padding:2px}
+@media(min-width:971px){
+ #workspace.units .panel.table-panel:not(.expanded) .table-scroll{--room:clamp(214px,calc(50vh - 170px),389px)}
+}
+.table-panel.expanded .table-scroll{--room:75vh}
+.directory-list td:nth-child(4){width:52%}
+.directory-list td:nth-child(4) .link{display:block;white-space:nowrap;text-align:left;container-type:inline-size;min-width:180px}
+.directory-list td:nth-child(4) .math{display:block;white-space:nowrap;line-height:1.5;overflow-x:auto}

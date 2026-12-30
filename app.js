@@ -97,7 +97,7 @@ function home() {
 function heroGraph(s){
   return D.svg(D.wiring(7,s),'Step '+s,378,378);
 }
-let catalogue;
+let catalogue,perPage=25;
 function browser(){
   return `<div class="catalog">
     <div class="row filters">
@@ -108,6 +108,7 @@ function browser(){
       ${btn('reset-search','Reset','link')}
     </div>
     <p class="matches" role="status"></p><div class="directory-list"></div>
+    <div class="row pager"><label>Show ${select('perPage',[25,50,100],perPage,'Groups per page')}</label><span class="push range"></span>${btn('groups-page','Previous','choose',-1)}${btn('groups-page','Next','choose',1)}</div>
     <p class="catalog-hint">Select a group type to find all isomorphic groups. Select a polynomial to explore its roots.</p>
   </div>`;
 }
@@ -124,13 +125,40 @@ function queryKey(str){
   }
   return parts.sort((a,b)=>a-b).join(',');
 }
-function directory(){
+// Measure typeset terms so a sparse high-degree polynomial can still fit in full.
+const fitPolynomials=new ResizeObserver(entries=>{
+  const rows=entries.map(({target})=>{
+    const full=target.dataset.full??=target.innerHTML;
+    target.innerHTML=full;
+    return {target,terms:full.split(/ (?=[+−] )/),lo:1,hi:0};
+  });
+  for(const row of rows){
+    const {target,terms}=row;
+    if(target.scrollWidth>target.clientWidth&&terms.length>2)row.hi=Math.max(1,terms.length-3);
+  }
+  for(let active=rows.filter(r=>r.hi);active.length;){
+    for(const r of active){
+      r.mid=Math.ceil((r.lo+r.hi)/2);
+      const tail=r.terms.slice(r.compact||r.terms.length===3?-1:-2).join(' ');
+      r.target.innerHTML=r.terms.slice(0,r.mid).join(' ')+' + ⋯ '+tail;
+    }
+    active=active.filter(r=>{
+      if(r.target.scrollWidth>r.target.clientWidth){
+        if(r.mid===1&&!r.compact){r.compact=true;r.hi=1;return true}
+        if(r.mid===1)return false;
+        r.hi=r.mid-1;
+      }else r.lo=r.mid;
+      return r.mid!==r.lo||r.lo<r.hi;
+    });
+  }
+});
+function directory(page=0){
   if(!catalogue)catalogue=range(MAX-1).map(i=>{
     const g=A.group(i+2),ds=g.basis.map(a=>g.orders[a]);
     const terms=A.phi(g.n);
-    const preview=poly(terms).split(' ').slice(0,7).join(' ');
+    const preview=poly(terms);
     return {n:g.n,order:g.els.length,cyclic:ds.length<=1,iso:type(g),key:g.elementary.join(','),
-      ds:ds.length?ds:[1],preview:preview+(terms.filter(Boolean).length>4?' …':'')};
+      ds:ds.length?ds:[1],preview};
   });
   const filter=$('[data-input=filter]').value,order=$('#order').value,sort=$('[data-input=sort]').value;
   const q=$('.query').value.trim(),key=queryKey(q);
@@ -141,11 +169,19 @@ function directory(){
   if(sort==='Order')gs.sort((a,b)=>a.order-b.order);
   $('.matches').textContent=gs.length+' of '+catalogue.length+' groups · 2 ≤ n ≤ '+MAX;
   const box=$('.directory-list');
-  box.innerHTML=gs.length?`<table><thead><tr><th>Group</th><th>Order</th><th>Isomorphic to</th><th>Cyclotomic polynomial</th><th>Compare</th></tr></thead><tbody>${gs.map(g=>{
+  const first=page*perPage,last=Math.min(gs.length,first+perPage);
+  box.dataset.page=page;
+  $('.pager .range').textContent=gs.length?(first+1)+'–'+last+' of '+gs.length:'';
+  const [prev,next]=$$('.pager button');
+  prev.disabled=!page;
+  next.disabled=last>=gs.length;
+  box.innerHTML=gs.length?`<table><thead><tr><th>Group</th><th>Order</th><th>Isomorphic to</th><th>Cyclotomic polynomial</th><th>Compare</th></tr></thead><tbody>${gs.slice(first,last).map(g=>{
     const match=catalogue.find(h=>h.order===g.order&&h.iso!==g.iso)||catalogue.find(h=>h.order===g.order&&h.n!==g.n);
     const pick=S.mode==='compare'?btn('pick-group',math(U(g.n))+icon('arrow',14),'link',g.n):link(route(g.n),math(U(g.n))+' '+icon('arrow',14));
     return '<tr><td>'+pick+'</td><td>'+g.order+'</td><td>'+btn('same-group',math(g.iso),'link',g.ds.map(d=>'C'+d).join(' × '),'title="Show all groups of this type"')+'</td><td>'+link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+g.preview))+'</td><td>'+(match?link(route(g.n,'&compare='+match.n),icon('compare',15)+math(U(match.n))):'—')+'</td></tr>';
   }).join('')}</tbody></table>`:'<p>No matching groups. Try U105, C12, C2 × C2 or V4.</p>';
+  fitPolynomials.disconnect();
+  box.querySelectorAll('td:nth-child(4) .math').forEach(el=>fitPolynomials.observe(el));
   box.scrollTop=0;
 }
 document.addEventListener('submit',e=>{
@@ -251,7 +287,7 @@ function table(g) {
   const head=x=>'<th '+labels[x]+'</th>';
   return `<div class="table-info row"><span class="math" role="status">${units?'Multiplication modulo '+n:additive?'Addition modulo '+n:'Multiplication in '+C(n)}</span>
     ${short?'<div class="row">'+ib('page','prev','Previous rows',-1,!page?'disabled':'')+'Rows '+(page*48+1)+'–'+Math.min(els.length,page*48+48)+ib('page','next','Next rows',1,page===pages-1?'disabled':'')+'</div>':''}</div>
-    <div class="table-scroll"><table class="cayley math" data-n="${n}"><thead><tr><th>${symbol}</th>${els.map(head).join('')}</tr></thead><tbody>
+    <div class="table-scroll" style="--cells:${els.length+1}"><table class="cayley math" data-n="${n}"><thead><tr><th>${symbol}</th>${els.map(head).join('')}</tr></thead><tbody>
     ${els.slice(page*48,page*48+48).map(a=>'<tr>'+head(a)+els.map(b=>`<td data-a="${a}" data-b="${b}" ${labels[op(a,b)]}</td>`).join('')+'</tr>').join('')}
     </tbody></table></div><p class="centered">Choose a cell to see the calculation.</p>`;
 }
@@ -714,6 +750,10 @@ function action(act,v,el){
       panel.querySelectorAll('[data-layer]').forEach(layer=>layer.style.opacity=on?(layer.dataset.layer===v?'1':'.055'):'');
       return;
     }
+    case 'groups-page':
+      directory(Number($('.directory-list').dataset.page)+x);
+      $('.catalog').scrollIntoView({block:'start'});
+      return;
     case 'browse':
       S.target=v;
       modal(S.mode==='compare'?'Choose the '+(v==='second'?'second':'first')+' group':'Browse unit groups',browser());
@@ -810,6 +850,7 @@ document.addEventListener('change',e=>{
     S.progress=Math.round(S.progress);paint();updateHash();return;
   }
   const {value:v,id}=e.target,key=e.target.dataset.input;
+  if(key==='perPage'){perPage=Number(e.target.value);return directory()}
   if(key==='filter'||key==='sort')return directory();
   if(S.mode==='home')return;
   if(id==='modulus'||id==='second'){stop();return changeN(+v,id);}
