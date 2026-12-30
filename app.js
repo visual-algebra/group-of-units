@@ -47,6 +47,8 @@ const input=(id,n)=>`<label class="modulus" for="${id}"><span class="math"><i>n<
 const link=(hash,body,cls='link')=>`<a class="${cls}" href="#${hash}">${body}</a>`;
 const route=(n,q='')=>'n='+n+q;
 const tools=()=>$('#tools').innerHTML=(S.mode==='home'?'':link('home',icon('home')+'Home','quiet'))+
+  btn('browse',icon('table')+'Groups','choose','modulus','aria-haspopup="dialog"')+
+  btn('actions',icon('roots')+'Actions on roots','choose')+
   btn('examples',icon('examples')+'Examples','choose')+btn('compare',icon('compare')+(S.mode==='compare'?'Exit comparison':'Compare'),'choose')+
   (S.mode==='home'?'':ib('share','share','Copy link to this view'))+btn('help',icon('help')+'<span>How to use</span>','quiet');
 const examples=[
@@ -75,7 +77,7 @@ function starterList(){
     '<section class="sheet starters"><h2>'+title+'</h2>'+range(3).map(j=>sample(3*i+j)).join('')+'</section>').join('');
 }
 function home() {
-  latticeSizer.disconnect();stop();S.mode='home';tools();
+  headingSizer.disconnect();latticeSizer.disconnect();stop();S.mode='home';tools();
   $('#intro').innerHTML='';
   $('#workspace').className='home';
   $('#workspace').innerHTML=`
@@ -89,18 +91,53 @@ function home() {
       ${link('n=7&mult=3&play=1',`<div class="transform">${heroGraph(1)}<div class="mapping">${math(sigma(3))}<svg width="74" height="20" viewBox="0 0 74 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" fill="none" d="M2 10H70m-9-7 9 7-9 7"/></svg>${math('r ↦ r'+sup(3))}</div>${heroGraph(3)}</div><span class="hero-caption">${icon('play',14)} The tripling map on ${math(C(7))}</span>`,'hero-demo')}
     </section>
     <div class="starters-grid">${starterList()}</div>
-    <section class="sheet directory"><div class="row"><h2>Browse unit groups</h2>
-      </div>${browser()}
-    </section>`;
-  directory();
+    `;
 }
 function heroGraph(s){
   return D.svg(D.wiring(7,s),'Step '+s,378,378);
 }
 let catalogue,perPage=25;
+function actionGallery(){
+  modal('Actions on roots',`<div class="row gallery-nav">
+    <form class="row" id="jump-action"><label>Jump to ${math(mi('n'))} <input type="number" min="2" max="${MAX}" value="2" required></label><button class="choose">Go</button></form>
+    <label><input type="checkbox" id="gallery-all"> All roots</label>
+    <span class="push">${math(mi('ζ')+sup(mi('j'))+' ↦ '+mi('ζ')+sup(mi('kj')))} · Select a generator to isolate it.</span>
+  </div><div class="action-grid" tabindex="0" aria-label="Actions for moduli 2 through ${MAX}">${range(MAX-1).map(i=>'<article data-mod="'+(i+2)+'"></article>').join('')}</div>`);
+  const grid=$('.action-grid'),all=$('#gallery-all'),jump=$('#jump-action');
+  function draw(card){
+    const n=+card.dataset.mod,g=A.group(n),gens=defaultGens(g);
+    const picture=D.rootAction(g,gens,0,all.checked,null);
+    card.innerHTML='<h3>'+math(U(n)+' ≅ '+type(g))+'</h3>'+
+      '<div class="row centered">'+(legend(g,gens)||'Identity only')+'</div>'+
+      link(route(n,all.checked?'&all=1':''),picture+'<span>Explore '+math(U(n))+' →</span>','gallery-link');
+    card.querySelector('.gallery-link svg').setAttribute('inert','');
+    card.querySelectorAll('[data-act=member]').forEach(node=>{
+      node.removeAttribute('data-act');node.removeAttribute('tabindex');node.removeAttribute('role');
+    });
+  }
+  // Keep only the visible rows and a small buffer of diagrams in the DOM.
+  const visible=new Set();
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting){visible.add(target);draw(target)}
+      else if(visible.delete(target))target.replaceChildren();
+    }
+  },{root:grid,rootMargin:'150px 0px'});
+  for(const card of grid.children)observer.observe(card);
+  all.onchange=()=>visible.forEach(draw);
+  jump.onsubmit=e=>{
+    e.preventDefault();
+    const card=grid.children[jump.querySelector('input').valueAsNumber-2];
+    grid.querySelector('.jumped')?.classList.remove('jumped');
+    card.classList.add('jumped');
+    card.scrollIntoView({block:'start'});
+  };
+  $('#dialog').addEventListener('close',()=>observer.disconnect(),{once:true});
+}
 function browser(){
   return `<div class="catalog">
     <div class="row filters">
+      ${S.mode==='compare'?'<label>Replace '+select('side',['modulus','second'],'modulus','Replace group',v=>v==='second'?'Right group':'Left group')+'</label>':''}
       <label>Isomorphic to <select id="iso" aria-label="Isomorphic to"></select></label>
       <label>Modulus <input id="group-n" type="number" placeholder="Any" min="2" max="${MAX}"></label>
       <label>Order <input id="order" placeholder="Any" type="number" min="1" max="511"></label>
@@ -122,7 +159,7 @@ function groupName(ds){
     (k===1?'':String(k).replace(/\d/g,i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]))).join(' × ');
 }
 // Measure typeset terms so a sparse high-degree polynomial can still fit in full.
-const fitPolynomials=new ResizeObserver(entries=>{
+function sizePolynomials(entries){
   const rows=entries.map(({target})=>{
     const full=target.dataset.full??=target.innerHTML;
     target.innerHTML=full;
@@ -147,7 +184,8 @@ const fitPolynomials=new ResizeObserver(entries=>{
       return r.mid!==r.lo||r.lo<r.hi;
     });
   }
-});
+}
+const fitPolynomials=new ResizeObserver(sizePolynomials);
 function directory(page=0){
   if(!catalogue)catalogue=range(MAX-1).map(i=>{
     const g=A.group(i+2),ds=g.basis.map(a=>g.orders[a]);
@@ -350,6 +388,8 @@ function picture(body,id){
   const zoom=S.zoom[id]||1;
   return `<div class="board grab" data-zoom="${id}" id="${id}"><div class="zoomed" style="width:${zoom*100}%;height:${zoom*100}%">${body}</div></div>`;
 }
+const groupPoly=g=>link(route(g.n,'&mode=roots'),math(phi(g.n)+' = '+poly(A.phi(g.n))),'group-poly');
+const headingSizer=new ResizeObserver(sizePolynomials);
 function groupHeading(g){
   return `<div class="row group-heading"><span class="math">${U(g.n)} ≅ ${type(g)}</span><span class="badge good">Order ${g.els.length}</span>
     <span class="badge purple">${g.basis.length<=1?'Cyclic':'Noncyclic'}</span></div>`;
@@ -473,7 +513,7 @@ function cayleyTable(g){
   return panel('table','Cayley table of '+math(g.units?U(g.n):prefs.notation==='add'?Z(g.n):C(g.n)),table(g),'table-panel',g);
 }
 function comparison(g){
-  return '<div class="col">'+groupHeading(g)+rootActions(g)+fieldNotes(g)+cayley(g)+lattice(g)+cayleyTable(g)+orderPanel(g)+link(route(g.n),'Explore '+math(U(g.n))+icon('arrow'))+'</div>';
+  return '<div class="col">'+groupHeading(g)+groupPoly(g)+rootActions(g)+fieldNotes(g)+cayley(g)+lattice(g)+cayleyTable(g)+orderPanel(g)+link(route(g.n),'Explore '+math(U(g.n))+icon('arrow'))+'</div>';
 }
 function polygons(){
   const {n}=S,k=S.k??1,d=gcd(n,k);
@@ -485,7 +525,7 @@ function polygons(){
     '<p class="centered">'+math('|⟨'+elem(k)+'⟩| = '+n+' / gcd('+n+', '+k+') = '+n/d)+' &nbsp; · &nbsp; '+d+' coset'+(d===1?'':'s')+'</p>');
 }
 function picker(id,n){
-  return '<div class="row picker">'+input(id,n)+btn('browse',icon('table')+'Groups','choose',id,'aria-haspopup="dialog"')+'</div>';
+  return '<div class="row picker">'+input(id,n)+'</div>';
 }
 function render(){
   const main=$('#workspace'),{n,mode}=S;
@@ -499,6 +539,7 @@ function render(){
     `<div class="row summary">${picker('modulus',n)}${mode==='roots'?'<h2>Roots of unity</h2>':groupHeading(G)}</div>
     <div class="row">${mode==='roots'?link(route(n),'Group of units '+math(U(n))+icon('arrow'),'choose'):
     select('wireLabel',['r','add'],prefs.wireLabel,'Vertex labels',x=>x==='r'?'Powers of r':'Exponents')+link(route(n,'&mode=roots'),icon('roots')+'Roots of unity','choose')}</div>`;
+  if(mode==='units')$('#intro').insertAdjacentHTML('beforeend',groupPoly(G));
   if(mode==='roots'){
     main.innerHTML=rootPanel()+factorsPanel()+'<div id="cyclic">'+polygons()+cayleyTable(G)+'</div>';
     highlight(S.k);
@@ -513,6 +554,8 @@ function render(){
   $$('details').forEach((el,i)=>el.open=!!open[i]);
   if(expanded)document.getElementById(expanded)?.classList.add('expanded');
   latticeSizer.disconnect();
+  headingSizer.disconnect();
+  $$('.group-poly .math').forEach(el=>headingSizer.observe(el));
   $$('.lattice .board').forEach(box=>latticeSizer.observe(box));
   $$('.grab').forEach(b=>{if(scroll.has(b.id)&&S.zoom[b.id])b.scrollTo(...scroll.get(b.id))});
   $$('.root-action').forEach(el=>AnimationExport.bind(el.querySelector('.movie'),()=>untangleClip(getGroup(el))));
@@ -760,11 +803,11 @@ function action(act,v,el){
       directory(Number($('.directory-list').dataset.page)+x);
       $('.catalog').scrollIntoView({block:'start'});
       return;
+    case 'actions':return actionGallery();
     case 'browse':
-      S.target=v;
-      modal(S.mode==='compare'?'Choose the '+(v==='second'?'second':'first')+' group':'Browse unit groups',browser());
+      modal('Browse unit groups',browser());
       directory();$('#iso').focus();return;
-    case 'pick-group':$('#dialog').close();return changeN(x,S.target);
+    case 'pick-group':$('#dialog').close();return changeN(x,$('[data-input=side]').value);
     case 'same-group':case 'reset-search':
       $('#iso').value=act==='same-group'?v:'';$('#group-n').value='';
       $('#order').value='';$('[data-input=filter]').value='All';
@@ -810,7 +853,7 @@ document.addEventListener('pointerup',()=>drag=null);
 document.addEventListener('pointercancel',()=>drag=null);
 document.addEventListener('click',e=>{
   if(ignore){ignore=false;return;}
-  if(e.target.closest('a.sample,.catalog a'))$('#dialog').close();
+  if(e.target.closest('a.sample,.catalog a,.gallery-link'))$('#dialog').close();
   const b=e.target.closest('[data-act]');
   if(b)action(b.dataset.act,b.dataset.val,b);
   else if(e.target.matches('[data-a]'))calc(e.target);
@@ -839,7 +882,7 @@ document.addEventListener('mouseout',e=>{
   if(e.target.closest('#workspace [data-act="root"]')&&!e.relatedTarget?.closest?.('[data-act="root"]'))highlight(S.k);
 });
 document.addEventListener('keydown',e=>{
-  if(S.mode!=='home'&&e.target.matches('input[type=number]')&&e.key==='Enter')e.target.blur();
+  if(!e.target.closest('#jump-action')&&S.mode!=='home'&&e.target.matches('input[type=number]')&&e.key==='Enter')e.target.blur();
   if(e.target.matches('g[data-act]')&&['Enter',' '].includes(e.key)){
     e.preventDefault();action(e.target.dataset.act,e.target.dataset.val,e.target);
   }
@@ -856,6 +899,7 @@ document.addEventListener('change',e=>{
     S.progress=Math.round(S.progress);paint();updateHash();return;
   }
   const {value:v,id}=e.target,key=e.target.dataset.input;
+  if(key==='side')return;
   if(key==='perPage'){perPage=Number(e.target.value);return directory()}
   if(id==='iso'||key==='filter'||key==='sort')return directory();
   if(S.mode==='home')return;

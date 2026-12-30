@@ -291,7 +291,7 @@ const Draw=(()=>{
   function hasse(G,chosen,notation,availableWidth=560,availableHeight=310) {
     const data=lattice(G),edges=data.edges;
     const orders=[...new Set(data.Hs.map(h=>h.xs.length))].sort((a,b)=>a-b);
-    const Hs=data.Hs.map(h=>({...h,level:orders.indexOf(h.xs.length)}));
+    const Hs=data.Hs;
     const layers=[],neighbors=Hs.map(()=>[]);
     for(const H of Hs) (layers[H.level]??=[]).push(H);
     for(const [i,j] of edges){ neighbors[i].push(j);neighbors[j].push(i); }
@@ -320,24 +320,36 @@ const Draw=(()=>{
     // out independently so wide ranks do not collapse the vertical spacing.
     const em=H=>H.xs.length===1?1:H.xs.length===G.els.length?2.3:
       1.02+H.gens.join('').length*.51+(H.gens.length-1)*.29;
-    const totals=layers.map(row=>row.reduce((s,H)=>s+em(H)+.44,0));
+    // Adjacent labels on different order lines can share horizontal space.
+    const cellWidth=(row,i)=>em(row[i])+.44-([row[i-1],row[i+1]].filter(h=>h&&h.xs.length!==row[i].xs.length).length*.45);
+    const totals=layers.map(row=>row.reduce((s,H,i)=>s+cellWidth(row,i),0));
     const demand=Math.max(...totals);
-    const rail=availableWidth<360?36:46;
-    const width=Math.max(220,availableWidth,demand*8.6+2*rail)-2*rail;
-    const height=Math.max(170,availableHeight,layers.length*32+28);
+    const rail=availableWidth<360?36:demand>42?40:46;
+    const width=Math.max(220,availableWidth,demand*8+2*rail)-2*rail;
+    // Keep incomparable subgroups side by side. Offset orders within a rank
+    // just enough to give each one a separate reading on the side scales.
+    const ranks=layers.map(row=>[...new Set(row.map(h=>h.xs.length))].sort((a,b)=>a-b));
+    const step=ranks.map(row=>12*(row.length-1));
+    const centers=[0];
+    for(let i=1;i<layers.length;i++)centers.push(centers[i-1]+36+step[i-1]+step[i]);
+    const height=Math.max(170,availableHeight,centers.at(-1)+66);
     const font=Math.min(25,(height-24)/(layers.length*1.8),(width-8)/demand);
     const point=[];
-    const rowY=i=>layers.length===1?10:12+(.5-i/(layers.length-1))*(height-66);
+    const ys=new Map();
+    ranks.forEach((row,i)=>row.forEach((order,j)=>{
+      const center=layers.length===1?10:12+(.5-centers[i]/centers.at(-1))*(height-66);
+      ys.set(order,center+step[i]-24*j);
+    }));
     const side=width/2+rail/2;
     const railFont=rail===36?13:15;
     layers.forEach((row,level)=>{
       const span=Math.min(width-8,Math.max(width*.82,totals[level]*font));
       const gap=(span-totals[level]*font)/row.length;
-      const y=rowY(level);
+
       let left=-span/2;
-      for(const H of row){
-        const cell=(em(H)+.44)*font+gap;
-        point[H.i]=[left+cell/2,y];
+      for(const [i,H] of row.entries()){
+        const cell=cellWidth(row,i)*font+gap;
+        point[H.i]=[left+cell/2,ys.get(H.xs.length)];
         left+=cell;
       }
     });
@@ -348,9 +360,9 @@ const Draw=(()=>{
     };
     let body='';
     body+='<g class="axis">'+text([-side,18-height/2],'Index',railFont,teal)+text([side,18-height/2],'Order',railFont,teal)+'</g>';
-    orders.forEach((order,i)=>{
+    orders.forEach(order=>{
       const size=Math.min(20,Math.max(railFont,font*.8));
-      body+=text([-side,rowY(i)],G.els.length/order,size,teal)+text([side,rowY(i)],order,size,teal);
+      body+=text([-side,ys.get(order)],G.els.length/order,size,teal)+text([side,ys.get(order)],order,size,teal);
     });
     const dense=demand>42;
     for(const [i,j] of edges) {
