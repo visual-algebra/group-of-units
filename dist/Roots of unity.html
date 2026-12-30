@@ -2220,7 +2220,7 @@ function browser(){
       ${btn('reset-search','Reset','link')}
     </div>
     <p class="matches" role="status"></p><div class="directory-list"></div>
-    <div class="row pager"><label>Show ${select('perPage',[25,50,100],perPage,'Groups per page')}</label><span class="push range"></span>${btn('groups-page','Previous','choose',-1)}${btn('groups-page','Next','choose',1)}</div>
+    <div class="row pager"><label>Show ${select('perPage',[25,50,100,MAX-1],perPage,'Groups per page',size=>size===MAX-1?'All':size)}</label><span class="push range"></span>${btn('groups-page','Previous','choose',-1)}${btn('groups-page','Next','choose',1)}</div>
     <p class="catalog-hint">Select a group type to find all isomorphic groups. Select a polynomial to explore its roots.</p>
   </div>`;
 }
