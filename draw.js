@@ -160,16 +160,19 @@ const Draw=(()=>{
   }
   // A step s sends r^j to r^(sj). Only the image of the original cycle
   // survives when s is a nonunit. Fractional frames move either tips or vertices.
-  function wiring(n,s,from=s,t=1,mode='arrows',mini=false,notation='r') {
+  function wiring(n,s,from=s,t=1,mode='arrows',mini=false,notation='r',trace=null) {
     const rad=153,r=Math.min(19,287/n),w=Math.min(mini?7.5:3.2,155/n);
     const P=j=>polar(j/n,rad);
     if(t===0)s=from;
     const moving=from!==s&&t<1;
+    // Relabel in the original positions, then sort the new labels around
+    // the circle with the incident edges still attached.
+    const travel=mode==='vertices'?Math.max(0,(t-.42)/.58):t;
     const slide=(a,b)=>{
       let d=(b-a)%n;
       if(d>n/2)d-=n;
       if(d< -n/2)d+=n;
-      return polar((a+d*t)/n,rad*(1-.23*Math.sin(Math.PI*t)*Math.abs(d)/(n/2)));
+      return polar((a+d*travel)/n,rad*(1-.23*Math.sin(Math.PI*travel)*Math.abs(d)/(n/2)));
     };
     const count=n/gcd(n,s),prev=n/gcd(n,from);
     const both=moving&&mode==='vertices';
@@ -193,17 +196,46 @@ const Draw=(()=>{
         body+=edge(p,q,r,red,w,true,0,head);
       }
     }
+    // Follow k old edges from the identity before drawing their shortcut.
+    // The trace uses the current generator, even on later powers of the map.
+    let lit=-1;
+    if(trace){
+      const {k,phase}=trace,clamp=x=>Math.max(0,Math.min(x,1));
+      const progress=k*clamp((phase-.04)/.5),done=Math.floor(progress);
+      const shortcut=clamp((phase-.62)/.17),finish=clamp((phase-.86)/.14);
+      const start=P(0),end=P(k*from%n),weight=w*1.75;
+      const segment=(p,q,f)=>{
+        const d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+        if(!f||d<2*r)return '';
+        const a=move(p,q,r/d),b=move(q,p,r/d),nose=move(a,b,f);
+        return path('M'+a+'L'+nose,red,weight)+tip(nose,Math.atan2(q[1]-p[1],q[0]-p[0]),red,Math.min(weight*3.6,(d-2*r)*f*.45));
+      };
+      let trail='';
+      const period=n/gcd(n,from);
+      for(let j=0;j<Math.min(period,Math.ceil(progress));j++){
+        trail+=segment(P(j*from%n),P((j+1)*from%n),clamp(progress-j));
+      }
+      lit=done*from%n;
+      const halo=circle(P(lit),r*1.36,'#ffdb58','#e69511',Math.min(2,r*.15));
+      const chord=k*from%n===0?'<g opacity="'+shortcut+'">'+loop(start,r,red,weight)+'</g>':segment(start,end,shortcut);
+      body='<g opacity="'+(.14*(1-finish))+'">'+body+'</g>'+
+        '<g data-trace="'+done+'" opacity="'+((1-shortcut*.75)*(1-finish))+'">'+trail+'</g>'+
+        '<g data-shortcut="" opacity="'+(1-finish)+'">'+chord+'</g>'+halo;
+      if(finish)body+='<g opacity="'+finish+'">'+wiring(n,k*from%n,k*from%n,1,'arrows',false,notation)+'</g>';
+    }
     for(let j=0;j<n;j++){
       const p=P(j),hit=j%gcd(n,s)===0;
-      const special=j===0||j===(moving&&t<.5?from:s);
+      if(both&&(j%gcd(n,from)===0||hit))continue;
+      const special=j===0||j===(trace?lit:moving&&t<.5?from:s);
       const label=notation==='add'?j:exp('r',j);
       if(!mini||n<28) nodes+=circle(p,mini?r*.87:r,special?'#ffe272':hit?'#eef2f3':'white',hit?ink:'#bbc8ca',mini?3:Math.min(r*.17,1.6));
       if(!mini) nodes+=text(p,label,Math.min(19,r*(j>=100?.72:1)),hit?ink:'#9aaeb1');
     }
     if(both) {
       points.forEach((p,j)=>{
-        nodes+=circle(p,r*.95,j<2?'#ffe272':'#ddf5f0',teal,1.6);
-        nodes+=text(p,notation==='add'?j*from%n:exp('r',j*from%n),Math.min(18,r*.84));
+        const image=j*s%n;
+        nodes+=circle(p,r,j<2?'#ffe272':'#ddf5f0',teal,1.6);
+        nodes+=text(p,notation==='add'?image:exp('r',image),Math.min(19,r*(image>=100?.72:1)));
       });
     }
     if(moving&&!both) nodes+=circle(slide(from,s),r*.45*Math.sin(t*Math.PI),'#ffcb33',ink,1.2);

@@ -88,7 +88,7 @@ function home() {
         <form class="row" id="start">${input('modulus',7)}<button class="primary">Explore group ${icon('arrow')}</button></form>
         <div class="row home-links">${link('n=6&mode=roots','Explore roots of unity '+icon('arrow',15))}</div>
       </div>
-      ${link('n=7&mult=3&play=1',`<div class="transform">${heroGraph(1)}<div class="mapping">${math(sigma(3))}<svg width="74" height="20" viewBox="0 0 74 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" fill="none" d="M2 10H70m-9-7 9 7-9 7"/></svg>${math('r ↦ r'+sup(3))}</div>${heroGraph(3)}</div><span class="hero-caption">${icon('play',14)} The tripling map on ${math(C(7))}</span>`,'hero-demo')}
+      ${link('n=7&mult=3&motion=trace&play=1',`<div class="transform">${heroGraph(1)}<div class="mapping">${math(sigma(3))}<svg width="74" height="20" viewBox="0 0 74 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" fill="none" d="M2 10H70m-9-7 9 7-9 7"/></svg>${math('r ↦ r'+sup(3))}</div>${heroGraph(3)}</div><span class="hero-caption">${icon('play',14)} The tripling map on ${math(C(7))}</span>`,'hero-demo')}
     </section>
     <div class="starters-grid">${starterList()}</div>
     `;
@@ -348,13 +348,17 @@ function structure(g) {
   </details>`;
 }
 const unitMode=()=>S.mode!=='roots';
-const current=()=>S.seq[Math.floor(S.progress)];
+const relabelAt=.28;
+const displayedStep=(t=S.progress)=>Math.floor(t)+(prefs.motion==='vertices'&&t-Math.floor(t)>relabelAt?1:0);
+const current=()=>S.seq[displayedStep()];
 const maximum=()=>S.seq.length-1;
 const miniatures=()=>S.mini??(S.n<=36&&G.els.length<=12);
 const symbol=a=>prefs.wireLabel==='add'?a:r(a);
+const tracing=()=>prefs.motion==='trace'&&S.mult>1;
 const frame=(t=S.progress)=>{
-  const i=Math.floor(t),h=Math.max(0,(t-i-.28)/.72),u=h*h*(3-2*h);
+  const i=Math.floor(t),h=Math.max(0,(t-i-relabelAt)/(1-relabelAt)),u=h*h*(3-2*h);
   const from=S.seq[i],to=S.seq[i+1]??from;
+  if(tracing()&&t>i&&from!==0)return D.svg(D.wiring(S.n,from,from,1,'arrows',false,prefs.wireLabel,{k:S.mult,phase:t-i}),'Trace '+S.mult+' arrows to exponent '+to,395,395);
   return D.svg(D.wiring(S.n,to,from,u,prefs.motion,false,prefs.wireLabel),'Action on the cyclic group',395,395);
 };
 const defaultGens=g=>g.basis.slice();
@@ -404,7 +408,12 @@ function controls(){
     ${select('speed',[.5,1,2,4],prefs.speed,'Playback speed',x=>x+'×')}<div id="export"></div></div></div>`;
 }
 function calculation(){
-  const i=Math.floor(S.progress),a=current(),prefix=S.seq[0]===1?'':S.seq[0]+' · ';
+  const i=displayedStep(),a=current(),prefix=S.seq[0]===1?'':S.seq[0]+' · ';
+  if(tracing()&&S.progress>i&&a!==0){
+    const k=S.mult,b=S.seq[i+1],done=Math.floor(k*Math.min(1,Math.max(0,(S.progress-i-.04)/.5)));
+    const sum=k<=5?Array(k).fill(a).join(' + '):k+' × '+a;
+    return math(sum+' ≡ '+b+' (mod '+S.n+')')+'<span class="divider"></span>'+(done===k?math(symbol(1)+' ↦ '+symbol(b)):'Step '+done+' of '+k);
+  }
   return math(prefix+S.mult+sup(i)+' ≡ '+a+' (mod '+S.n+')')+'<span class="divider"></span>'+math((G.els.includes(a)?sigma(a)+'('+symbol(1)+') = ':symbol(1)+' ↦ ')+symbol(a));
 }
 function rootActions(g){
@@ -452,7 +461,7 @@ function actionPanel(){
   const {n,mult:k}=S,isUnit=G.els.includes(k);
   return panel('action',(isUnit?'Action on ':'Endomorphism of ')+math(C(n)),
     `<div class="row centered local-controls"><label>Multiply by ${select('mult',range(n),k,'Multiplier',a=>a+(G.els.includes(a)?'':' · nonunit'))}</label>
-    ${select('motion',['arrows','vertices'],prefs.motion,'Animation style',x=>x==='arrows'?'Move arrows':'Move vertices')}</div>`+
+    ${select('motion',['arrows','vertices','trace'],prefs.motion,'Animation style',x=>x==='trace'?'Trace path':x==='arrows'?'Rewire edges':'Relabel nodes')}</div>`+
     picture(frame(),'action')+controls(),'action');
 }
 function autPanel(){
@@ -464,7 +473,7 @@ function autPanel(){
     ${S.n<=60&&G.els.length<=24?toggle('mini','Diagrams',miniatures()):''}</div>`+
     picture(D.automorphisms(G,S.gens,current(),miniatures()),'automorphisms')+
     `<div class="bottom-info"><div class="centered" id="image-count">${imageLabel()}</div>
-    <div class="row power-list">${seq.map((a,j)=>btn('jump',math(unit?sigma(a):a),'power',j,`aria-pressed="${j===Math.floor(S.progress)}"`)).join('<span>→</span>')}</div></div>`,'automorphisms');
+    <div class="row power-list">${seq.map((a,j)=>btn('jump',math(unit?sigma(a):a),'power',j,`aria-pressed="${j===displayedStep()}"`)).join('<span>→</span>')}</div></div>`,'automorphisms');
 }
 function imageLabel(){
   const a=current(),n=S.n;
@@ -578,7 +587,7 @@ function paint(){
   $('#action .zoomed').innerHTML=frame();
   $('#calculation').innerHTML=calculation();
   $('#image-count').innerHTML=imageLabel();
-  $$('.power').forEach((el,i)=>el.setAttribute('aria-pressed',i===Math.floor(S.progress)));
+  $$('.power').forEach((el,i)=>el.setAttribute('aria-pressed',i===displayedStep()));
   markCurrent();
 }
 function exportClip(){
@@ -587,7 +596,7 @@ function exportClip(){
   return {name:(paired?'Automorphism':'Endomorphism')+' of C'+n+' by '+S.mult,
     duration:Math.max(900,Math.min(45000,ticks*interval())),
     frame:t=>{
-      const p=t*ticks,j=Math.floor(p),y=S.seq[j];
+      const p=t*ticks,j=displayedStep(p),y=S.seq[j];
       const caption=(S.seq[0]===1?'':S.seq[0]+' · ')+S.mult+'<tspan font-size="70%" dy="-.5em">'+j+'</tspan><tspan dy=".35em"> ≡ '+y+' (mod '+n+')</tspan>';
       const right=paired?D.automorphisms(G,S.gens,y,miniatures()).replace('<svg ','<svg x="462" width="427" height="420" '):'';
       const index='<tspan font-size="70%" dy=".3em">'+n+'</tspan><tspan dy="-.21em">';
@@ -613,7 +622,7 @@ function stop(){
   playing=false;
   playButton();
 }
-function interval(){return 1540/prefs.speed;}
+function interval(){return (tracing()?Math.min(8500,1600+650*S.mult):1540)/prefs.speed;}
 function play(single=false) {
   if(playing){stop();if(!single){updateHash();return;}}
   if(S.progress>=maximum())S.progress=0;
@@ -659,8 +668,8 @@ function help(){
   <h3>Two Cayley graphs, one group</h3><p>Each vertex ${math(mi('a'))} on the left corresponds to ${math(sigma('a'))} on the right. Its picture joins each vertex ${math(mi('j'))} to ${math(mi('j')+' + '+mi('a'))} on the cyclic group. The outer edges show composition. The two graphs use the same generators and layout. Involutions have undirected edges.</p>
   <p>Select a colored generator above a diagram to highlight those edges. Select it again to restore the others. Use Groups to filter by modulus, order, or isomorphism type.</p>
   <h3>Action on roots of unity</h3><p>Bold arrows connect primitive roots. Turn on All roots to see the other orbits. Untangle moves the primitive roots into the unit graph and replaces each power by its exponent. In a comparison both pictures move together.</p>
-  <h3>Automorphisms</h3><p>Choose a unit on the left as a multiplier. Play applies its automorphism repeatedly to the cyclic graph below. The highlighted vertex tracks the resulting composition. Select a picture on the right to jump to that automorphism, even in a different coset. Drag the slider to examine a transition.</p>
-  <p>Try a nonunit from the multiplier menu. The map is an endomorphism, and its image omits vertices. Move vertices shows which inputs coincide. The automorphism graph still contains only units.</p>
+  <h3>Automorphisms</h3><p>Choose a unit on the left as a multiplier. Play applies its automorphism repeatedly to the cyclic graph. Rewire edges keeps labels fixed. Relabel nodes changes each label first, then moves the nodes and their edges back into standard order. Choose Trace path to follow the old arrows from the identity and see one new arrow reach the same destination. The highlighted vertex tracks the resulting composition. Select a picture on the right to jump to that automorphism, even in a different coset. Drag the slider to examine a transition.</p>
+  <p>Try a nonunit from the multiplier menu. The map is an endomorphism, and its image omits vertices. Relabel nodes shows which inputs coincide. The automorphism graph still contains only units.</p>
   <h3>Subgroups and products</h3><p>Choose a lattice node to highlight its members on the Cayley graph. Point to a table cell to see the product. Compare displays two groups side by side.</p>
   <h3>Roots of unity</h3><p>Each root of order ${math(mi('d'))} has the color of ${math(phi('d'))}. The arrows in the factorization heading reveal one step at a time. Select a root to see its subgroup and cosets below the circle. Crowded circles omit some labels.</p>
   <h3>Enlarge and download</h3><p>Enlarge any diagram to zoom and pan. View TikZ lets you copy the picture or download a standalone TeX file in generic or Visual Algebra format. Export saves the animation as GIF or MP4 on supported browsers.</p></div>`);
@@ -677,7 +686,7 @@ function updateHash(){
     if(S.sub!=null)p.set('sub',S.sub);
     p.set('start',S.seq[0]);
     if(S.mini!=null)p.set('mini',S.mini);
-    if(S.progress)p.set('step',Math.floor(S.progress));
+    if(S.progress)p.set('step',displayedStep());
   }
   if(S.all)p.set('all',1);if(S.untangle>.5)p.set('untangle',1);
   for(const [key,val] of Object.entries(prefs))p.set(key,val);
@@ -707,7 +716,7 @@ function load(){
   S.all=p.get('all')==='1';S.untangle=+(p.get('untangle')==='1');
   for(const key of ['arrows','axes','cosets'])prefs[key]=p.get(key)!=='false';
   prefs.labels=pick('labels',['power','cart','exp','off']);
-  prefs.motion=pick('motion',['arrows','vertices']);
+  prefs.motion=pick('motion',['arrows','vertices','trace']);
   prefs.wireLabel=pick('wireLabel',['r','add']);
   prefs.notation=pick('notation',['mul','add']);
   prefs.speed=+pick('speed',['1','0.5','2','4']);
