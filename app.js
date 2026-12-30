@@ -28,7 +28,7 @@ const paths={
  graph:'M12 2 22 9 18 21 6 21 2 9 12 2M2 9h20',lattice:'M12 2 2 12l10 10 10-10Z M12 2v20',
  table:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',wire:'M3 6h3q4 0 6 6t6 6h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4',
  play:'M6 4v16l13-8Z',pause:'M8 4v16M16 4v16',reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
- zoom:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',back:'M20 12H4m6-6-6 6 6 6'
+ shrink:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',zoom:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',back:'M20 12H4m6-6-6 6 6 6'
 };
 const icon=(name,size=17)=>`<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${name==='pause'?3:1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const btn=(act,label,cls='',val='',attr='')=>`<button class="${cls}" data-act="${act}" data-val="${val}" ${attr}>${label}</button>`;
@@ -354,11 +354,17 @@ const current=()=>S.seq[displayedStep()];
 const maximum=()=>S.seq.length-1;
 const miniatures=()=>S.mini??(S.n<=36&&G.els.length<=12);
 const symbol=a=>prefs.wireLabel==='add'?a:r(a);
+// Only the original 4%–54% tracing phase runs at double speed.
+const traceDuration=.75;
+function tracePhase(fraction){
+  const t=fraction*traceDuration;
+  return t+Math.min(.25,Math.max(0,t-.04));
+}
 const tracing=()=>prefs.motion==='trace'&&S.mult>1;
 const frame=(t=S.progress)=>{
   const i=Math.floor(t),h=Math.max(0,(t-i-relabelAt)/(1-relabelAt)),u=h*h*(3-2*h);
   const from=S.seq[i],to=S.seq[i+1]??from;
-  if(tracing()&&t>i&&from!==0)return D.svg(D.wiring(S.n,from,from,1,'arrows',false,prefs.wireLabel,{k:S.mult,phase:t-i}),'Trace '+S.mult+' arrows to exponent '+to,395,395);
+  if(tracing()&&t>i&&from!==0)return D.svg(D.wiring(S.n,from,from,1,'arrows',false,prefs.wireLabel,{k:S.mult,phase:tracePhase(t-i)}),'Trace '+S.mult+' arrows to exponent '+to,395,395);
   return D.svg(D.wiring(S.n,to,from,u,prefs.motion,false,prefs.wireLabel),'Action on the cyclic group',395,395);
 };
 const defaultGens=g=>g.basis.slice();
@@ -378,10 +384,18 @@ function init(n,mode='units'){
     col=Object.fromEntries(rows.map(({d},i)=>[d,D.color(i)]));
   }
 }
+function setExpanded(panel,on){
+  if(!panel)return;
+  panel.classList.toggle('expanded',on);
+  const b=panel.querySelector('[data-act=enlarge]');
+  b.innerHTML=icon(on?'shrink':'zoom');
+  b.title=on?'Close expanded diagram':panel.id==='panel-roots'?'Enlarge diagram':'Enlarge and zoom';
+  b.setAttribute('aria-label',b.title);
+}
 function diagramTools(id,zoom=false){
-  return `<div class="row panel-tools">${zoom?ib('enlarge','zoom','Enlarge and zoom',id):''}
+  return `<div class="row panel-tools">
     ${btn('tikz','View TikZ','tikz',id,'aria-haspopup="dialog" title="View TikZ" aria-label="View TikZ for '+id+'"')}
-    ${!zoom?ib('enlarge','zoom','Enlarge diagram',id):''}</div>`;
+    ${ib('enlarge','zoom',zoom?'Enlarge and zoom':'Enlarge diagram',id)}</div>`;
 }
 function panel(id,title,body,kind='',g=G){
   const key=id+(g===other&&S.mode==='compare'?'-other':'');
@@ -410,7 +424,7 @@ function controls(){
 function calculation(){
   const i=displayedStep(),a=current(),prefix=S.seq[0]===1?'':S.seq[0]+' · ';
   if(tracing()&&S.progress>i&&a!==0){
-    const k=S.mult,b=S.seq[i+1],done=Math.floor(k*Math.min(1,Math.max(0,(S.progress-i-.04)/.5)));
+    const k=S.mult,b=S.seq[i+1],done=Math.floor(k*Math.min(1,Math.max(0,(tracePhase(S.progress-i)-.04)/.5)));
     const sum=k<=5?Array(k).fill(a).join(' + '):k+' × '+a;
     return math(sum+' ≡ '+b+' (mod '+S.n+')')+'<span class="divider"></span>'+(done===k?math(symbol(1)+' ↦ '+symbol(b)):'Step '+done+' of '+k);
   }
@@ -561,7 +575,7 @@ function render(){
     markCurrent();
   }
   $$('details').forEach((el,i)=>el.open=!!open[i]);
-  if(expanded)document.getElementById(expanded)?.classList.add('expanded');
+  if(expanded)setExpanded(document.getElementById(expanded),true);
   latticeSizer.disconnect();
   headingSizer.disconnect();
   $$('.group-poly .math').forEach(el=>headingSizer.observe(el));
@@ -622,7 +636,7 @@ function stop(){
   playing=false;
   playButton();
 }
-function interval(){return (tracing()?Math.min(8500,1600+650*S.mult):1540)/prefs.speed;}
+function interval(){return (tracing()?traceDuration*Math.min(8500,1600+650*S.mult):1540)/prefs.speed;}
 function play(single=false) {
   if(playing){stop();if(!single){updateHash();return;}}
   if(S.progress>=maximum())S.progress=0;
@@ -749,7 +763,7 @@ function action(act,v,el){
     case 'clear':return showRoot(null);
     case 'family':return family(x);
     case 'level':S.level=Math.min(3,Math.max(0,S.level+x));break;
-    case 'cosets':$('.expanded')?.classList.remove('expanded');return $('#cyclic').scrollIntoView({behavior:'smooth'});
+    case 'cosets':setExpanded($('.expanded'),false);return $('#cyclic').scrollIntoView({behavior:'smooth'});
     case 'automorphisms':location.hash=route(n,S.k==null?'':'&mult='+S.k);return;
     case 'untangle':return untangle();
     case 'toggle':if(v==='all')S.all=!S.all;else if(v==='mini')S.mini=!miniatures();else prefs[v]=!prefs[v];break;
@@ -777,8 +791,8 @@ function action(act,v,el){
     case 'jump':case 'reset':S.progress=act==='jump'?x:0;paint();updateHash();return;
     case 'enlarge':{
       const panel=$('#panel-'+v),was=panel.classList.contains('expanded');
-      $$('.expanded').forEach(p=>p.classList.remove('expanded'));
-      if(!was)panel.classList.add('expanded');
+      $$('.expanded').forEach(p=>setExpanded(p,false));
+      if(!was)setExpanded(panel,true);
       return;
     }
     case 'zoom':{
@@ -895,7 +909,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('g[data-act]')&&['Enter',' '].includes(e.key)){
     e.preventDefault();action(e.target.dataset.act,e.target.dataset.val,e.target);
   }
-  if(e.key==='Escape')$('.expanded')?.classList.remove('expanded');
+  if(e.key==='Escape')setExpanded($('.expanded'),false);
 });
 document.addEventListener('input',e=>{
   if(e.target.matches('#order,#group-n'))return directory();

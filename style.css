@@ -480,7 +480,7 @@ input:focus-visible{outline:2px solid #2ca799;outline-offset:2px}
 .expanded .board{height:60vh}
 .expanded .table-scroll{max-height:78vh}
 .expanded .panel-tools .icon-btn{background:var(--mint);color:var(--forest)}
-.expanded .panel-tools .icon-btn:before{content:'Close'}
+#workspace .panel-tools{flex-wrap:nowrap;flex-shrink:0}
 #graph .vertex.active circle,#primitive .vertex.active circle{fill:#ffeb94;stroke:#097065;stroke-width:2.6}
 #workspace.units .graph .board>div>svg{transform:scale(1.06)}
 @media(min-width:821px){
