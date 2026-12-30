@@ -624,13 +624,13 @@ button.gen[aria-pressed=true]{border-color:currentColor;background:#f6faf9}
 #tikz-view textarea{display:block;box-sizing:border-box;width:100%;height:min(48dvh,480px);margin:15px 0;padding:12px;border:1px solid #cad8d8;border-radius:8px;background:#f7faf9;color:#172b34;font:13px/1.5 monospace;resize:vertical}
 #tikz-view [role=status]{color:#09655d}
 #tikz-view .requirements{margin:10px 0;overflow-wrap:anywhere}
-.table-panel .table-scroll{container-type:inline-size;width:94%;--room:clamp(280px,39vh,430px);--cell:max(30px,calc(min(100cqw,var(--room)) / var(--cells) - 3px))}
+.table-panel .table-scroll{container-type:inline-size;width:94%;--room:clamp(280px,39vh,430px);--cell:clamp(30px,calc(min(100cqw,var(--room)) * .89 / var(--cells) - 3px),40px)}
 .table-panel table.cayley{margin:auto;font-size:clamp(15px,calc(var(--cell)*.45),28px)}
 #workspace .table-panel table.cayley :is(td,th){min-width:var(--cell);height:var(--cell);padding:2px}
 @media(min-width:971px){
  #workspace.units .panel.table-panel:not(.expanded) .table-scroll{--room:clamp(214px,calc(50vh - 170px),389px)}
 }
-.table-panel.expanded .table-scroll{--room:75vh}
+.table-panel.expanded .table-scroll{--room:75vh;--cell:clamp(30px,calc(min(100cqw,var(--room)) / var(--cells) - 3px),78px)}
 .directory-list td:nth-child(4){width:52%}
 .directory-list td:nth-child(4) .link{display:block;white-space:nowrap;text-align:left;container-type:inline-size;min-width:180px}
 .directory-list td:nth-child(4) .math{display:block;white-space:nowrap;line-height:1.5;overflow-x:auto}
